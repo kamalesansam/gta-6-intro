@@ -1,6 +1,6 @@
 {
   "name": "gta-6-intro",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Gives Claude Code a skill for building cinematic website intros: the name draws itself in light, its letters open into windows, and the view flies through one onto the page.",
   "author": {
     "name": "Sam Kamalesan",
