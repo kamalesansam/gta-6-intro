@@ -14,7 +14,7 @@
 
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,21 +43,52 @@ let page = await readFile(join(site, 'index.html'), 'utf8');
 if (!squeeze(page).includes(gateBody)) fail('the gate in site/index.html is not gate.js word for word.');
 
 /* 2. The checker's report for this page, as rows. */
-const shown = [
-  'the page is covered before it is first painted',
-  'Skip is there and large enough to tap',
-  'it plays to its end',
-  'nothing shifts when it hands over',
-  'the keyboard lands on the page',
-  'frames keep up',
-  'Skip ends it at once',
-  'Escape ends it at once',
-  'it does not play twice in one visit',
-  'with reduced motion it never shows',
-  'its script is fetched only when it plays',
-  'with no scripts the page still appears',
-  'on a processor six times slower it still ends',
-];
+/* Each row: the check as the checker names it, and what it measured, put into plain words. */
+const number = (text, pattern) => (text.match(pattern) || []).slice(1);
+const shown = {
+  'the page is covered before it is first painted': (d) => {
+    const [gate, paint] = number(d, /gate at (\d+) ms, first paint at (\d+) ms/);
+    return gate ? `The cover was up at ${gate} ms. The first paint came at ${paint} ms.` : d;
+  },
+  'Skip is there and large enough to tap': (d) => {
+    const [w, h] = number(d, /(\d+) x (\d+) px/);
+    return w ? `${w} by ${h} px.` : d;
+  },
+  'it plays to its end': (d) => {
+    const [how, seconds] = number(d, /ended "(\w+)" after ([\d.]+) s/);
+    return how === 'played' ? `Played in full, in ${seconds} s.` : d;
+  },
+  'nothing shifts when it hands over': (d) => {
+    const [shift] = number(d, /layout shift ([\d.]+)/);
+    return shift ? `Layout shift ${shift}.` : d;
+  },
+  'the keyboard lands on the page': (d) => (/focus on main/.test(d) ? 'On the main part of the page.' : d),
+  'frames kept up, in a browser with no screen': (d) => {
+    const [frames, late, , slowest] = number(d, /(\d+) frames, (\d+) late \((\d+)%\), slowest (\d+) ms/);
+    return frames ? `${frames} frames, ${late === '0' ? 'none' : late} late. The slowest took ${slowest} ms.` : d;
+  },
+  'Skip ends it within a second and a half': (d) => {
+    const [ms] = number(d, /gone (\d+) ms/);
+    return ms ? `Gone ${ms} ms after the click.` : d;
+  },
+  'Escape ends it within a second and a half': (d) => {
+    const [ms] = number(d, /gone (\d+) ms/);
+    return ms ? `Gone ${ms} ms after the key.` : d;
+  },
+  'it does not play twice in one visit': (d) => (/shows at once/.test(d) ? 'On a reload the page shows at once.' : d),
+  'with reduced motion it never shows': (d) => (/shows at once/.test(d) ? 'The page shows at once.' : d),
+  'its script is fetched only when it plays': (d) => (/^[\w.-]+\.js$/.test(d) ? `The engine, ${d}, is requested only then.` : d),
+  'with no scripts the page still appears': (d) => {
+    const [seconds] = number(d, /after ([\d.]+) s/);
+    return seconds ? `After ${seconds} s, by itself.` : d;
+  },
+  'on a processor six times slower it still ends': (d) => {
+    const [how, seconds, frames, late, coarser] = number(d, /ended "(\w+)" after ([\d.]+) s: (\d+) frames, (\d+) late, coarser (\d+)/);
+    if (how !== 'played') return d;
+    const steps = coarser === '0' ? '' : `, drawn ${coarser === '1' ? 'one step' : `${coarser} steps`} coarser`;
+    return `Played in full, in ${seconds} s: ${frames} frames, ${late} late${steps}.`;
+  },
+};
 const reportFile = join(site, 'data', 'check.json');
 let rows = '';
 let checked = '';
@@ -65,11 +96,12 @@ if (existsSync(reportFile)) {
   const report = JSON.parse(await readFile(reportFile, 'utf8'));
   if (report.failed) fail(`the saved report has ${report.failed} failed check(s). Fix the page, run "npm run report", then build.`);
   const checks = report.screens.phone.checks;
-  rows = shown
-    .map((what) => checks.find((check) => check.what === what))
-    .filter(Boolean)
-    .map((check) => `          <div class="row"><dt>${escape(sentence(check.what))}</dt><dd class="num soft">${escape(sentence(check.detail))}</dd></div>`)
+  rows = Object.entries(shown)
+    .map(([what, words]) => [checks.find((check) => check.what === what), words])
+    .filter(([check]) => check)
+    .map(([check, words]) => `          <div class="row"><dt>${escape(sentence(check.what))}</dt><dd class="num soft">${escape(sentence(words(check.detail)))}</dd></div>`)
     .join('\n');
+  if (rows.split('\n').length < 10) fail('the saved report is missing checks this page shows. Run "npm run report" with the current checker.');
   const when = new Date(report.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const chip = (report.chip.match(/Renderer: ([^,)]+)/) || [null, report.chip])[1];
   const browser = report.browser.replace(/^(\w)/, (letter) => letter.toUpperCase()).replace(/\.\d+\.\d+\.\d+$/, '');
@@ -78,9 +110,13 @@ if (existsSync(reportFile)) {
 
 page = page.replace('<!--checks-->', rows).replace('<!--checked-->', checked);
 
+// A command wraps between its words and never inside one, so each word is set as a piece.
+page = page.replace(/(<code class="command"[^>]*>)([^<]+)(<\/code>)/g, (whole, open, text, close) => open + text.trim().split(/\s+/).map((word) => `<span class="arg">${word}</span>`).join(' ') + close);
+
 /* 3. Copy. */
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-await cp(site, dist, { recursive: true, filter: (source) => !source.endsWith('.DS_Store') && !source.includes(`${join('site', 'data')}`) });
+// Dot files and folders are tool state or system clutter, never part of the page.
+await cp(site, dist, { recursive: true, filter: (source) => !/(^|\/)\.[^/]+/.test(relative(site, source)) && !source.includes(`${join('site', 'data')}`) });
 await writeFile(join(dist, 'index.html'), page);
 console.log(`build: dist/ is ready${rows ? `, with ${rows.split('\n').length} report rows` : ' (no report yet)'}.`);

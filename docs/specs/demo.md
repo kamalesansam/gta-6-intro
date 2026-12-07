@@ -6,7 +6,7 @@ Show the skill working on a real page in the time it takes to load one, and give
 
 ## Phone, 390 px
 
-At rest, after the intro: a header with the skill's name and a GitHub link. Then the headline, one sentence under it, and the install command with one button, all on the light ground. Under the panel, a text button that plays the intro again.
+At rest, after the intro: a header with the skill's name and a GitHub link. Then the headline, one sentence under it, and the install command with one button, all on the light ground, which fills the first screen. Under the panel, a text button that plays the intro again.
 
 On scroll: a dark band with five frames of the intro in a strip that scrolls sideways inside the band. Then three example requests, the four cuts as a list, the checker's report for this page, the install steps, and the footer.
 
@@ -14,7 +14,7 @@ On tap: "Copy the command" copies it and says "Copied." for two seconds. "Play t
 
 ## Laptop, 1280 px
 
-The hero is two columns: headline and sentence on the left, the install panel on the right. The five frames sit in one row. The requests are three columns of text with no boxes. The report is two columns of rows. One wide layout from 900 px wide and 600 px tall; everything else is the phone layout.
+The hero is two columns, centred in the height of the first screen: headline and sentence on the left, the install panel on the right. The five frames sit in one row. The requests are three columns of text with no boxes. The report is two columns of rows. One wide layout from 900 px wide and 600 px tall; everything else is the phone layout.
 
 ## Content
 
@@ -28,7 +28,7 @@ Hero
 - `A skill for Claude Code. It reads your project, takes the name, the type and the colours it finds there, and builds a title sequence that plays once, for about six seconds.`
 - Panel label: `Install it`
 - Command: `claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro`
-- Button: `Copy the command`. After: `Copied.` If the clipboard is refused: `Could not copy. The command is selected, so copy it by hand.`
+- Button: `Copy the command`. After: `Copied.` on the button, and the same word to a screen reader. If the clipboard is refused: `Could not copy. The command is selected, so copy it by hand.`
 - Under the panel: `Needs Claude Code 2.1.292 or later.`
 - Text button: `Play the intro again`
 
@@ -111,7 +111,7 @@ Inputs: none from the visitor. The report rows come from a file made at build ti
 
 ## Budget
 
-JS: under 2 kB for the page's own script. The intro engine is fetched only when it plays (about 18 kB compressed). Images: five frames under 20 kB each. Fonts: 61 kB for three files.
+JS: under 2 kB for the page's own script. The intro engine is fetched only when it plays (20,660 bytes compressed, as shipped). Images: five frames under 20 kB each. Fonts: 61 kB for three files.
 
 ## Acceptance criteria
 
@@ -135,6 +135,7 @@ A flight through pictures on this page. A gallery of other people's intros. Anal
 - The page plays the short cut, because it is what a one-line request produces and it needs no pictures.
 - The name the intro draws is the skill's own, `Cinematic intro`, on two lines so it is large on a phone.
 - The first screen is one light ground from top to bottom, so the letters of the intro open onto light wherever they stand. The install panel was dark in the first build and the letters over it opened onto nothing.
+- The hero is at least the height of the first screen (`100svh` less the header). On a short hero the dark band below came up into the letter the view flies through, and the opening was half light and half dark.
 - The accent is 1.70 to 1 against the page and 8.56 to 1 against the dark. So on the light ground the primary button carries a 2 px dark edge.
 
 ## Owner decisions and exceptions
@@ -142,4 +143,5 @@ A flight through pictures on this page. A gallery of other people's intros. Anal
 - 2026-12-07, repo name. Sam chose it in his own words: "GTA 6 Intro". The slug is `gta-6-intro`. The skill inside keeps the plain name `cinematic-intro`.
 - 2026-12-07, the private project the technique was first built for is not named or shown. Sam: "Keep it out."
 - Pending, default shipped: the page's own intro and headline do not use the game's name. It appears only in the install command, the repo link and the not-affiliated line. If Sam wants the name drawn as the page's title, the change is the `text` in `site/intro/start.js` and the header.
+- Pending, default shipped: analytics. The page ships with none, so no visit is counted and no consent is needed. If Sam wants visits counted, a cookieless counter is added and this line becomes its record.
 - Exceptions to the owner's design rules, all inside the intro and all part of the style Sam asked this skill to make: a full-screen opening on load (rules 34 and 39), light and glow round the lettering (10), the accent used as that light (6), and drawing on a canvas each frame where the rules ask for transform and opacity (38). If withdrawn, the page ships with no intro and the frames strip becomes the hero.

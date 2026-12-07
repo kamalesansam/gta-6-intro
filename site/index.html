@@ -68,13 +68,14 @@
         </div>
         <div class="hero-side">
           <div class="panel">
-            <p class="label" id="install-label">Install it</p>
-            <code class="command" id="command" tabindex="0" aria-labelledby="install-label">claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro</code>
+            <p class="label">Install it</p>
+            <code class="command" id="command">claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro</code>
             <button class="button button-on-page" type="button" data-copy="command" data-copied="Copied.">Copy the command</button>
             <p class="small soft">Needs Claude Code 2.1.292 or later.</p>
-            <p class="small status" role="status" aria-live="polite" data-copy-status></p>
+            <p class="small status" data-copy-problem></p>
+            <p class="visually-hidden" role="status" aria-live="polite" data-copy-said></p>
           </div>
-          <a class="text-button" href="?intro=1">Play the intro again</a>
+          <a class="text-button" href="?intro=1" data-replay>Play the intro again</a>
         </div>
       </section>
 
@@ -87,7 +88,7 @@
               <source srcset="frames/beat-1.avif" type="image/avif" />
               <img src="frames/beat-1.webp" width="640" height="400" loading="lazy" decoding="async" alt="The name half drawn as a thin line of light on the dark sheet." />
             </picture>
-            <p class="beat-name"><span class="num">0:01.4</span><span>Trace</span></p>
+            <p class="beat-name"><span class="num">0:02.2</span><span>Trace</span></p>
             <p class="small soft">The outline of the name draws itself, one letter after another.</p>
           </li>
           <li class="beat">
@@ -173,16 +174,16 @@
           <div class="steps">
             <div class="step">
               <p class="label">With one command</p>
-              <code class="command" tabindex="0">claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro</code>
+              <code class="command">claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro</code>
             </div>
             <div class="step">
               <p class="label">Inside Claude Code</p>
-              <code class="command" tabindex="0">/plugin marketplace add kamalesansam/gta-6-intro</code>
-              <code class="command" tabindex="0">/plugin install gta-6-intro@gta-6-intro</code>
+              <code class="command">/plugin marketplace add kamalesansam/gta-6-intro</code>
+              <code class="command">/plugin install gta-6-intro@gta-6-intro</code>
             </div>
             <div class="step">
               <p class="label">By hand</p>
-              <p class="soft">Copy the folder <span class="label">skills/cinematic-intro</span> from the repo into <span class="label">~/.claude/skills</span>.</p>
+              <p class="soft">Copy the folder <span class="path">skills/cinematic-intro</span> from the repo into <span class="path">~/.claude/skills</span>.</p>
             </div>
           </div>
           <p class="lede">Then ask: &ldquo;Add a cinematic intro to this site.&rdquo;</p>
@@ -201,7 +202,7 @@
         <p class="small soft">The repo is named for the title reveal it takes its craft from. It uses none of that game's art, logo, lettering or music, and is not affiliated with Rockstar Games or Take-Two Interactive.</p>
         <p class="footer-links">
           <a class="text-button" href="https://github.com/kamalesansam/gta-6-intro">GitHub</a>
-          <a class="text-button" href="?intro=1">Play the intro again</a>
+          <a class="text-button" href="?intro=1" data-replay>Play the intro again</a>
         </p>
       </div>
     </footer>

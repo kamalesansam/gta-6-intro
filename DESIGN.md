@@ -98,7 +98,7 @@ Loading: self-hosted WOFF2, `font-display: swap`, Gloock preloaded (it sets the 
 - **Focus ring.** `outline: 2px solid var(--accent); outline-offset: 4px`, with a 2 px inner ring by `::after` in the text colour of the ground it is on.
 - **Primary button.** Accent fill, with a 2 px `--dark` edge when it stands on the light ground, `--dark` text, Instrument Sans 600 at 16 px, 48 px tall, 24 px side padding, square. Hover `translateY(-1px)`, press `scale(0.98)`, 150 ms on `--ease-standard`. No change of opacity or tint.
 - **Text button and link.** Instrument Sans 600, no fill, no border, an underline at a 3 px offset on hover and focus. Hit area 44 px tall at least.
-- **The command.** A read-only field: label above in 14 px 600, the command in 16 px 400, wrapping where it must so all of it is always in sight, a 1 px rule round it in the ground's own rule colour. Not a terminal: no prompt sign, no window buttons, no monospace.
+- **The command.** A read-only field: label above in 14 px 600, the command in 16 px 400, wrapping between its words and never inside one, a 1 px rule round it in the ground's own rule colour. Not a terminal: no prompt sign, no window buttons, no monospace.
 - **Copied.** The button's words change to `Copied.` for two seconds and change back. Nothing moves. The same words go to a polite live region.
 - **Error line.** One sentence, one next action: `Could not copy. The command is selected, so copy it by hand.`
 - **Frame.** A still of the intro in a box of its own shape, on the skeleton colour until it loads, with its timecode and name under it. Square corners.
@@ -136,9 +136,9 @@ Exceptions, all inside the intro, which is the style this repo exists to make: a
 
 ## 8. Responsive behaviour
 
-- Phone layout: one column. The frames strip scrolls sideways inside its band with scroll snap; the page itself never scrolls sideways.
-- Wide layout: the hero is two columns, the frames are one row of five, the requests are three columns, the report is two columns of rows.
-- `svh` for the hero's minimum height. `env(safe-area-inset-*)` on the side inset. Tap targets 44 px at least.
+- Phone layout: one column, the hero's content at the top of the first screen. The frames strip scrolls sideways inside its band with scroll snap; the page itself never scrolls sideways.
+- Wide layout: the hero is two columns, centred in the height of the first screen like a title on its card, the frames are one row of five, the requests are three columns, the report and the install steps are rows with the label on the left.
+- `svh` for the two full-height screens. The hero is at least `100svh` less the header, so the first screen is one ground on any screen and the intro's letters open onto light alone. The 404 page is the other. `env(safe-area-inset-*)` on the side inset. Tap targets 44 px at least.
 
 ## 9. Agent prompt guide
 

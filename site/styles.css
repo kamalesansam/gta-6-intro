@@ -182,6 +182,19 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+.path {
+  font-weight: 600;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---- grounds ------------------------------------------------------------------------------ */
 
 .wrap {
@@ -206,9 +219,7 @@ h2 {
 /* ---- focus: two rings, so one of them shows on either ground ------------------------------ */
 
 a,
-button,
-.command,
-.beats {
+button {
   position: relative;
 }
 
@@ -235,6 +246,11 @@ main:focus-visible {
 }
 
 main:focus-visible::after {
+  content: none;
+}
+
+/* The frames strip scrolls, and an inner ring would scroll with it. The outline alone is 8.56 to 1 there. */
+.beats:focus-visible::after {
   content: none;
 }
 
@@ -296,16 +312,21 @@ main:focus-visible::after {
   text-underline-offset: 3px;
 }
 
-/* A command: a field you read and copy from. It wraps where it must, so all of it is always in sight. */
+/* A command: a field you read and copy from. It wraps between its words and never inside one,
+   so nobody retypes it with a space that is not there. */
 .command {
   display: block;
   min-height: var(--button);
   padding: var(--s2) var(--s3);
   border: 1px solid var(--rule);
-  overflow-wrap: anywhere;
+  overflow-x: auto;
   font: 400 var(--fs-input) / 1.5 var(--font-ui);
   -webkit-user-select: all;
   user-select: all;
+}
+
+.arg {
+  white-space: nowrap;
 }
 
 .band .command {
@@ -345,7 +366,11 @@ main:focus-visible::after {
 
 /* ---- hero ---------------------------------------------------------------------------------- */
 
+/* The hero fills the first screen whatever its height, so the first screen is one ground from
+   top to bottom and the intro's letters, which stand in its middle, open onto light alone. */
 .hero {
+  min-height: calc(100svh - var(--header));
+  align-content: start;
   padding-top: var(--s5);
 }
 
@@ -354,8 +379,7 @@ main:focus-visible::after {
   gap: var(--s4);
 }
 
-/* The install panel stands on the page's own ground, so the first screen is one ground from
-   top to bottom and the intro's letters open onto light wherever they stand. */
+/* The install panel stands on the page's own ground, for the same reason. */
 .panel {
   display: grid;
   gap: var(--s3);
@@ -367,8 +391,16 @@ main:focus-visible::after {
   width: 100%;
 }
 
+/* Room for the one sentence that can appear here, on two lines at phone width, so nothing below moves. */
 .status {
-  min-height: 1.5em;
+  min-height: 3em;
+}
+
+/* A visitor who asks for less motion gets no intro, so no button that offers to play it. */
+@media (prefers-reduced-motion: reduce) {
+  [data-replay] {
+    display: none;
+  }
 }
 
 /* ---- the beats: five frames, read sideways ------------------------------------------------- */
@@ -493,7 +525,9 @@ main:focus-visible::after {
   .hero {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: start;
+    align-content: center;
     padding-top: var(--s6);
+    padding-bottom: var(--s6);
   }
 
   .panel {
@@ -529,9 +563,13 @@ main:focus-visible::after {
     grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.6fr) minmax(0, 0.5fr);
   }
 
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s6);
+  .step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--s2) var(--s5);
+  }
+
+  .step > :not(.label) {
+    grid-column: 2;
   }
 
   .footer {
