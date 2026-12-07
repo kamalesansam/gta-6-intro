@@ -22,7 +22,9 @@ The intro is three files and three wires. The files are the same in every stack.
 
 **1. The stylesheet, in the `<head>`, blocking.** `intro.css` draws a plain cover over the page from the first paint, with no script. If the stylesheet loads late, the page shows first and is then covered, which is the one thing a visitor always notices. Load it the ordinary way: a `<link rel="stylesheet">`, or an import in the global CSS that the framework puts in the head. Not lazily, not from JavaScript.
 
-**2. The gate, inline in the `<head>`.** The text of `gate.js`, in a `<script>` with no `src`, `async`, `defer` or `type="module"`. It runs before the first paint and sets `data-intro="play"` on `<html>` when the intro should play. In a bundle it would run too late. It is small on purpose.
+Its three colours are plain values for the same reason. `--intro-ground: var(--color-ink)` is empty until the stylesheet that defines `--color-ink` has arrived, and until then the cover has no colour and the page shows through it. Copy the value the token stands for and name the token in a comment.
+
+**2. The gate, inline in the `<head>`.** The function in `gate.js` (everything after its opening comment), in a `<script>` with no `src`, `async`, `defer` or `type="module"`. `assets/starter/index.html` has exactly that block, ready to copy. It runs before the first paint and sets `data-intro="play"` on `<html>` when the intro should play. In a bundle it would run too late. It is small on purpose.
 
 **3. The start.** `start.js` holds the plan and, at its foot, the few lines that start the intro. Load it once, on the client, on the page that plays it. It checks what the gate decided and fetches `intro.js` only if the answer was play:
 
@@ -173,16 +175,23 @@ In a TypeScript project, keep `intro.d.ts` beside `intro.js`, and rename `start.
 </head>
 ```
 
-Load the start from the entry file, after the app is mounted:
+Keep the stylesheet as that `<link>`. The build folds it into the page's one stylesheet, which stays a blocking `<link>` in the head, so the first wire holds in production. Imported from the entry file instead, it would reach the dev server's page by script, after the first paint.
+
+Load the start from the entry file:
 
 ```ts
 // src/main.tsx or src/main.ts
 import './intro/start.js';
 ```
 
+Where that line sits makes no difference. An `import` runs before the rest of the file whatever its place, and the start only reads what the gate decided.
+
 With a client router, give the gate its list of paths, since the one `index.html` serves every route.
 
-The page is drawn by JavaScript here, so on a slow connection the letters may open before the app has rendered. If the first screen is heavy, raise `time.hold` a little, or prefer a build that renders the home page ahead of time.
+The page is drawn by JavaScript here, which changes two things:
+
+- When the engine starts, the app may not have rendered its `<h1>` yet. Give `family` and `weight` in the plan, so the name's type does not depend on which arrived first.
+- On a slow connection the letters may open before the app has rendered. If the first screen is heavy, raise `time.hold` a little, or prefer a build that renders the home page ahead of time.
 
 ## Nuxt
 

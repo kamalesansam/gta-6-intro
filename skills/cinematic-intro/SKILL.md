@@ -9,13 +9,13 @@ compatibility: The checker needs Node 20 or later, the playwright-core package, 
 
 An intro of this kind is a short title sequence. It plays over a page once, then hands the page over. This skill carries a tested way to build one: a small canvas engine, the rules for wiring it into any stack, the choreography, and a checker that plays the result in a real browser.
 
-Its files are in this skill's folder (`${CLAUDE_SKILL_DIR}`):
+Its files are in this skill's folder, written `${CLAUDE_SKILL_DIR}` below. If that name reaches you unfilled, it is the folder this file is in.
 
 - `assets/starter/`: the working intro. `intro.js` (the engine), `intro.css` (the sheet), `gate.js` (decides whether it plays), `start.js` (the plan), `index.html` (all of it wired into one plain page), `intro.d.ts`.
 - `scripts/check-intro.mjs`: plays an intro in a real browser and checks every way it can go.
 - `references/plan.md`: every option of the plan, with a plan for each cut.
 - `references/integration.md`: how to wire it into each stack. Read the part for the stack you find.
-- `references/choreography.md`: pace, which letter to enter, and how to compose pictures. Read it before any intro with pictures.
+- `references/choreography.md`: pace, which letter to enter, and how to compose pictures. For the short cut its first three sections are enough. Read all of it before any intro with pictures.
 - `references/checking.md`: what the checker proves, what it cannot, and how to look.
 
 ## What it plays
@@ -69,6 +69,7 @@ Most of the brief is already in the code. Find:
 - **The colours**: the dark neutral, the light neutral, the accent, by token name.
 - **The first screen of the home page**: is it light or dark, and what sits in the middle of it. With no pictures, that is what the letters open onto.
 - **Pictures or film the project already owns**, such as its hero image.
+- **An intro that is already there.** Search for `data-intro`, `intro:seen` and an `intro` folder. If this skill made it, change that one (see "Changing one later") and wire nothing twice: two gates cover the page twice. If the project has some other opening or preloader, say what you found, and replace it only if that is what was asked.
 - **The project's own rules**: `CLAUDE.md`, `AGENTS.md`, `DESIGN.md`, a brand guide. If one of them forbids something an intro needs (a full-screen opening, glow, motion on load), say which rule once, build what was asked, and record the exception where the project records such things.
 - **A Content-Security-Policy.** The gate is an inline script.
 
@@ -88,6 +89,8 @@ Pick by what exists, not by what would impress. One good photograph makes a scen
 
 Check the contrast between the sheet and what is behind the letters. A dark sheet over a light first screen reads at once. If the first screen is dark, either use a light sheet (light ground, dark ink, no glow) or put a picture behind the letters.
 
+The name stands in the middle of the screen, so look at what the page has there, at 390 px and at 1280 px. If the first section ends near the middle and a band of another ground begins, the letters open onto two grounds at once. `references/choreography.md`, "What shows through the letters", has the ways round it.
+
 ### 4. Write the plan before the code
 
 Put a short beat sheet in your reply, or in the project's spec file if it keeps specs: the cut, the name as drawn, the letter entered, the three colours by token, each beat with its seconds, the total length, and what a reduced-motion visitor gets (the page). It takes a minute and it is what the owner corrects.
@@ -97,10 +100,16 @@ Put a short beat sheet in your reply, or in the project's spec file if it keeps 
 Copy `intro.css`, `intro.js` and `start.js` from `assets/starter/` into the project (and `intro.d.ts` if it is TypeScript). Then wire three things. `references/integration.md` has the exact form for each stack.
 
 1. **The stylesheet in the `<head>`**, loaded the ordinary blocking way, so the cover exists at the first paint.
-2. **The gate, inline in the `<head>`.** It is the text of `gate.js`. It must run before the first paint, so it cannot live in a bundle or load `async`.
+2. **The gate, inline in the `<head>`.** It is the function in `gate.js`, without its comment. `assets/starter/index.html` already has it in a `<script>` block: copy that block. It must run before the first paint, so it cannot live in a bundle or load `async`.
 3. **The start.** Load `start.js` once, on the client, on the page that plays it. It holds the plan, and fetches the engine only when the gate has said the intro will play.
 
-Then set the three colours at the top of `intro.css` to the project's own tokens, and the name in `start.js`. The type comes from the page's own `<h1>` unless the plan says otherwise. Everything else has a default.
+Then fill in what the starter cannot know.
+
+- **The name.** In `start.js`, replace `'Your name'`.
+- **The type.** Beside the name, give the family and weight the page sets its headline in: `family: '"Fraunces", Georgia, serif', weight: 600`. Left out, the engine reads them from the page's `<h1>` at the moment it starts. That is right on a page served as HTML, and a guess in an app that draws its page by script, where the heading may not be there yet.
+- **The three colours**, at the top of `intro.css`. `--intro-ground` is the sheet (the project's dark neutral). `--intro-ink` is the outline and the letters (the colour of the page's own ground, so the letters turn into the page as they open). `--intro-glow` is the light (its accent). Write each as a plain value such as `#14161b`, with the token it copies named in a comment, and not as `var(--token)`: the cover is painted before any other stylesheet is sure to be there, and on a dev server the app's own styles arrive by script, after it. A variable that is still empty leaves the cover see-through.
+
+Everything else has a default.
 
 Leave `intro.js` as it is. It is the part that took the testing, and the plan can express every cut. Change it only when the choreography itself needs a beat it does not have, and run the whole checker afterwards.
 
@@ -110,12 +119,12 @@ Leave `intro.js` as it is. It is the part that took the testing, and the plan ca
 node "${CLAUDE_SKILL_DIR}/scripts/check-intro.mjs" http://localhost:5173/
 ```
 
-For a folder of plain files with no dev server, use `--serve <folder>`. For a flight, pass `--max` with the length the owner agreed to. If the project has no `playwright-core`, the script says how to add it; it downloads no browser.
+For a folder of plain files with no dev server, use `--serve <folder>` in place of the address. For a flight, pass `--max` with the length the owner agreed to. Installed as a plugin, the checker has what it needs beside it. Otherwise it needs the `playwright-core` package, and says how to add it without touching the project's `package.json`. It never downloads a browser. Its frames go to `./intro-check`, a folder that ignores itself, so they do not reach a commit.
 
 Then do the two things the checker cannot:
 
 - **Look at the frames it saves.** Open `phone-frames.jpg`, `laptop-frames.jpg` and `other-shapes.jpg` and read them as a visitor would. Does the name fit with air round it at 390 px? Is the line of light visible? Is the letter it enters a good doorway? What shows through the letters? Is the last frame before the hand-over clean?
-- **Play it for real.** A check that passes in a browser without a screen proves the logic, not the smoothness. If you have browser tools, play `?intro=1` in a real window and read the frame counts. Otherwise ask the owner to open it once.
+- **Play it for real.** A check that passes in a browser without a screen proves the logic, not the smoothness. If you have browser tools, play `?intro=1` in a real window and read the frame counts. Otherwise ask the owner to open it once. In a run with nobody there to ask, this step stays open: the report says so in plain words, and a passing checker does not close it.
 
 Fix what fails and run it again. Do not loosen a check to pass it. `references/checking.md` explains each line.
 
@@ -132,7 +141,7 @@ Everything lives in the plan in `start.js` and the three colours in `intro.css`.
 | Slower, or faster, drawing | `time.each` (one letter's outline, 1.5 s) and `time.apart` |
 | Let the name stand longer | `time.hold` |
 | The flight is too quick | `time.dive`, `time.world`, `time.rest` |
-| Enter a different letter | `through` (count from 0, spaces not counted) |
+| Enter a different letter | `through` (count from 0 along the whole name, a second line included; spaces are not counted) |
 | The name is too small on a phone | Put it on two lines with `\n`, or raise `fit.tall` |
 | Different colours | The three variables at the top of `intro.css` |
 | No glow | `--intro-glow: none` |

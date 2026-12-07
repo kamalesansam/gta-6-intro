@@ -5,8 +5,11 @@
   visitor who has seen it, or who asks for less motion, never downloads it.
 
   Edit the plan. Leave intro.js alone unless the choreography itself has to change.
-  Colours come from intro.css and the type from the page's own <h1>, unless the plan says
-  otherwise. Every option is listed at the top of intro.js and in the skill's references/plan.md.
+  Give the name, and beside it the family and weight the page sets its headline in:
+    wordmark: { text: 'Halden', family: '"Fraunces", Georgia, serif', weight: 600 }
+  Left out, the type is read from the page's own <h1> when the engine starts, which an app that
+  draws its page by script may not have yet. Colours come from intro.css.
+  Every option is listed at the top of intro.js and in the skill's references/plan.md.
 */
 const plan = {
   wordmark: { text: 'Your name' },

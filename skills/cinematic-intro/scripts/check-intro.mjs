@@ -4,17 +4,22 @@
 
     node check-intro.mjs <url>                a page that is already being served
     node check-intro.mjs --serve <folder>     serve a folder of plain files and check it
+                                              (the folder is a path from where you run this)
 
   Options
     --path /index.html    the page to open, with --serve (default /)
-    --out <folder>        where the frames and the report go (default ./intro-check)
+    --out <folder>        where the frames and the report go (default ./intro-check, which
+                          ignores itself so the frames never reach a commit)
     --max <seconds>       the longest the intro may last (default 8; a flight through pictures needs more)
     --only phone|laptop   check one screen instead of both
     --browser <name>      chrome, msedge or chromium (default: the first one found)
     --json                print the report as JSON as well
+    --placeholder         accept the starter's own "Your name" (for checking the starter itself)
 
   It needs the playwright-core package and a Chromium browser. It installs neither. It drives
-  the Chrome or Edge already on the machine, so "npm i -D playwright-core" is enough.
+  the Chrome or Edge already on the machine, so "npm i --no-save playwright-core" is enough, and
+  leaves package.json alone. Installed as a Claude Code plugin, the package is already beside
+  this script and nothing is needed.
 
   What it proves: that the intro starts covered, can be left, ends by itself, plays once, stays
   away from readers who ask for less motion, gives the page back whole, and moves nothing when
@@ -50,11 +55,13 @@ const flag = (name) => {
 };
 const serve = option('serve');
 const pagePath = option('path', '/');
-const out = resolve(option('out', 'intro-check'));
+const outGiven = option('out');
+const out = resolve(outGiven ?? 'intro-check');
 const longest = Number(option('max', 8));
 const only = option('only');
 const wanted = option('browser');
 const asJson = flag('json');
+const placeholderOk = flag('placeholder');
 let url = args[0];
 
 if (!url && !serve) {
@@ -85,7 +92,9 @@ function findPlaywright() {
       }
     }
   }
-  console.error('check-intro needs the playwright-core package. In the project, run:  npm i -D playwright-core');
+  console.error('check-intro needs the playwright-core package. In the project, run:  npm i --no-save playwright-core');
+  console.error('That leaves package.json and the lock file alone. To keep the check as part of the project, use -D instead.');
+  console.error('With no node_modules to borrow, install it in any folder and set INTRO_CHECK_MODULES to that folder.');
   console.error('It downloads no browser: the check drives the Chrome or Edge already installed.');
   process.exit(2);
 }
@@ -271,6 +280,8 @@ async function checkScreen(browser, screen) {
     const paint = up.firstPaint ?? (await waitFor(page, (s) => s.firstPaint !== null, 2000))?.firstPaint;
     note(list, gated && (paint == null || gated[0] <= paint) ? 'PASS' : 'FAIL', 'the page is covered before it is first painted', gated ? `gate at ${gated[0]} ms, first paint at ${paint ?? '?'} ms` : 'data-intro="play" was never set: the gate is missing or runs too late');
     note(list, up.role === 'dialog' && up.label ? 'PASS' : 'FAIL', 'the sheet is a named dialog', up.label ? `"${up.label}"` : 'no role or no aria-label');
+    // The starter's own name, left in the plan, is the commonest thing to forget.
+    if (!placeholderOk && /your name/i.test(up.label || '')) note(list, 'FAIL', 'the plan names the site', 'it still says "Your name". Put the real name in start.js');
     note(list, up.skip.w >= 44 && up.skip.h >= 44 && up.skipName ? 'PASS' : 'FAIL', 'Skip is there and large enough to tap', `"${up.skipName}" ${up.skip.w} x ${up.skip.h} px`);
     note(list, up.canvas && up.canvas.w >= screen.width && up.canvas.h >= screen.height ? 'PASS' : 'FAIL', 'the sheet covers the screen', up.canvas ? `${up.canvas.w} x ${up.canvas.h}` : 'no canvas');
     note(list, up.othersInert ? 'PASS' : 'FAIL', 'the page behind cannot be reached while it plays', up.othersInert ? 'everything behind is inert' : 'something behind the sheet is not inert');
@@ -309,7 +320,7 @@ async function checkScreen(browser, screen) {
     }
     note(list, errors.length ? 'FAIL' : 'PASS', 'no errors in the console', errors.length ? errors.slice(0, 3).join(' | ') : 'none');
     const share = end.frames ? Math.round((end.late / end.frames) * 100) : 0;
-    note(list, end.frames && share <= 5 && !end.coarser ? 'PASS' : 'WARN', 'frames keep up', `${end.frames} frames, ${end.late} late (${share}%), slowest ${end.worstMs} ms, first after ${end.startMs} ms${end.coarser ? `, drawn coarser ${end.coarser} time(s)` : ''}`);
+    note(list, end.frames && share <= 5 && !end.coarser ? 'PASS' : 'WARN', 'frames kept up, in a browser with no screen', `${end.frames} frames, ${end.late} late (${share}%), slowest ${end.worstMs} ms, first after ${end.startMs} ms${end.coarser ? `, drawn coarser ${end.coarser} time(s)` : ''}`);
     playScripts = scripts;
     await context.close();
   }
@@ -343,7 +354,8 @@ async function checkScreen(browser, screen) {
     const clicked = Date.now();
     if (up) await page.click('.intro-skip').catch(() => {});
     const done = await waitFor(page, (s) => s.ic && s.ic.end && !s.sheet, 2500);
-    note(list, done && done.ic.end.how === 'skipped' ? 'PASS' : 'FAIL', 'Skip ends it at once', done ? `gone ${Date.now() - clicked} ms after the click` : 'still there 2.5 s after the click');
+    const took = Date.now() - clicked;
+    note(list, done && done.ic.end.how === 'skipped' && took <= 1500 ? 'PASS' : 'FAIL', 'Skip ends it within a second and a half', done ? `gone ${took} ms after the click` : 'still there 2.5 s after the click');
     if (done) note(list, !done.anyInert && (!done.hasMain || done.focusInPage) ? 'PASS' : 'FAIL', 'after Skip the page is whole', `focus on ${done.active}`);
     await page.reload({ waitUntil: 'commit' });
     await sleep(1200);
@@ -358,9 +370,11 @@ async function checkScreen(browser, screen) {
     await page.goto(url, { waitUntil: 'commit' });
     await waitFor(page, (s) => s.sheet && s.skip, 6000);
     await sleep(700);
+    const pressed = Date.now();
     await page.keyboard.press('Escape');
     const done = await waitFor(page, (s) => s.ic && s.ic.end && !s.sheet, 2500);
-    note(list, done && done.ic.end.how === 'skipped' ? 'PASS' : 'FAIL', 'Escape ends it at once', done ? 'gone' : 'still there after 2.5 s');
+    const took = Date.now() - pressed;
+    note(list, done && done.ic.end.how === 'skipped' && took <= 1500 ? 'PASS' : 'FAIL', 'Escape ends it within a second and a half', done ? `gone ${took} ms after the key` : 'still there after 2.5 s');
     await context.close();
   }
 
@@ -453,6 +467,8 @@ if (serve) {
   url = `http://127.0.0.1:${server.address().port}${pagePath}`;
 }
 await mkdir(out, { recursive: true });
+// The default folder is this script's own scratch, so it ignores itself. A folder that was asked for is left alone.
+if (!outGiven) await writeFile(join(out, '.gitignore'), '*\n').catch(() => {});
 const [browser, browserName] = await launch(playwright);
 report.url = url;
 report.browser = `${browserName} ${browser.version()}`;

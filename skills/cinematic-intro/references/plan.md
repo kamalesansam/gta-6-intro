@@ -90,7 +90,7 @@ const plan = {
 | --- | --- | --- |
 | `text` | `''` | The name. `\n` starts a second line. |
 | `family` | the page's `<h1>` | A CSS font-family list, with a fallback: `'"Fraunces", Georgia, serif'`. |
-| `weight` | the page's `<h1>` | A number. Use a weight the page really loads. |
+| `weight` | the page's `<h1>` | A number. Use a weight the page really loads. Both defaults are read when the engine starts. In an app that draws its page by script the `<h1>` may not be there yet, so give both. |
 | `style` | `'normal'` | |
 | `tracking` | `0` | Space between letters, in em. Display type usually wants about `-0.01`. |
 | `leading` | `1` | Line pitch in em, for two lines. |
@@ -110,13 +110,13 @@ Thin faces work, but the letters are the windows, so a face with real stems show
 
 ## through
 
-Which piece the view flies through, counted from 0 and not counting spaces, or `'auto'`.
+Which piece the view flies through: a number, or `'auto'`. Pieces are counted from 0 along the whole name, on through a second line. Spaces and line breaks are not counted. In `'Northwind\nTrading'`, `0` is the N and `9` is the T.
 
 `'auto'` picks the piece that holds the most space, rounder first, leaning toward the middle of the word. Look at what it picked. A round letter (o, e, a, d, p, b, q, g, c, O, U) makes the best doorway, because the space it holds opens into a round window. A stem (l, i, I, t) makes a slit. If the choice looks odd in the frames, set a number.
 
 ## colours
 
-Leave these out and set the three variables at the top of `intro.css` instead. The engine reads them from there, so the cover that stands before the script arrives and the sheet the script draws can never disagree.
+Leave these out and set the three variables at the top of `intro.css` instead. The engine reads them from there, so the cover that stands before the script arrives and the sheet the script draws can never disagree. Write the three as plain values, not as `var()` pointing at a token in another stylesheet: the cover is drawn before that stylesheet is sure to have arrived.
 
 | Option | From | What it is |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ Leave these out and set the three variables at the top of `intro.css` instead. T
 
 Light only shows on a dark ground. On a light sheet the engine draws the outline plain and skips the glow, whatever is set.
 
-With no pictures, fill the letters with the colour of the page's own ground. The fill then turns into the page as the letters open, and the opening reads as one move.
+With no pictures, the letters should fill with the colour of the page's own ground. The fill then turns into the page as the letters open, and the opening reads as one move. That is why `--intro-ink` is set to the page's ground. If the outline should be another colour than the fill, give `line` and `fill` separately in the plan.
 
 If the letters come out black, a token is written in a notation the canvas cannot read. Give that colour as plain hex in the plan.
 

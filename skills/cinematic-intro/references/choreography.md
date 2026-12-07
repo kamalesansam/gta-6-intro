@@ -71,6 +71,7 @@ With no pictures, the letters open onto the live page. That decides how the open
 
 - If the fill is the colour of the page's ground, the letters seem to turn into the page.
 - Where a dark band of the page lies behind a letter, that letter seems to close again. A first screen that is one ground from top to bottom opens cleanly.
+- The name stands in the middle of the screen, so that is the part of the page to look at, on a phone and on a laptop. A first section that ends a little under the middle, with a band of another ground below it, cuts the opening in two: the letter being entered opens onto both at once. The clean cure is in the page: let the first section fill the first screen (`min-height: 100svh`, less a fixed header). That changes the owner's page, so say that you did it, or ask first where the layout is not yours to touch. Failing that, keep the name on one line so it stands clear of the edge, or give the intro a picture as its first world, which keeps the page out of the letters altogether.
 - A headline or a photograph behind the name shows in pieces through the letters, which is the effect. A first screen with nothing in its middle opens onto nothing much; in that case a picture makes a better first world.
 
 ## Pictures: what a world is made of

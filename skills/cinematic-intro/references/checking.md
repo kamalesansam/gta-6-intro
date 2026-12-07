@@ -21,14 +21,14 @@ Give it the page without `?intro=1`. It opens a fresh visit for each check, so t
 
 | Option | What it does |
 | --- | --- |
-| `--serve <folder>` | Serves a folder of plain files itself, for a project with no dev server. Add `--path /page.html` for a page that is not the index. |
+| `--serve <folder>` | Serves a folder of plain files itself, for a project with no dev server. The folder is a path from where you run the command. Add `--path /page.html` for a page that is not the index. |
 | `--max <seconds>` | The longest the intro may last. Default 8. Give a flight its agreed length. |
-| `--out <folder>` | Where the frames and the report go. Default `./intro-check`. Keep it out of version control. |
+| `--out <folder>` | Where the frames and the report go. Default `./intro-check`. The checker puts a `.gitignore` in that default folder, so the frames never reach a commit. A folder you name yourself is left as it is. |
 | `--only phone` or `--only laptop` | One screen, for a quick run while fixing. |
 | `--browser chrome` | Also `msedge` or `chromium`. By default the first one found. |
 | `--json` | Prints the report as JSON as well. It is always saved as `report.json`. |
 
-It needs the `playwright-core` package, in the project or installed globally, and Chrome or Edge on the machine. It downloads no browser. If the package is missing it prints the one line that adds it. If you may not add a dependency to the project, install it globally or in a scratch folder and set `INTRO_CHECK_MODULES` to that folder.
+It needs the `playwright-core` package and Chrome or Edge on the machine. It downloads no browser. When the skill was installed as a plugin, the package is already beside the script and there is nothing to add. Otherwise it looks in the project and in the global folder, and if the package is missing it prints the line that adds it. `npm i --no-save playwright-core` puts the package in the project's `node_modules` and leaves `package.json` and the lock file alone, which is right for a check that is not the project's own. If the project has no `node_modules` to borrow, install it in a scratch folder and set `INTRO_CHECK_MODULES` to that folder.
 
 A full run takes about a minute. Exit code 0 means nothing failed, 1 means something did, 2 means it could not run.
 
@@ -39,7 +39,7 @@ It runs these on a phone (390 by 844) and a laptop (1280 by 800), each as a firs
 | Line | What was done | Why it matters |
 | --- | --- | --- |
 | the page is covered before it is first painted | Compared the moment the gate ran with the browser's first paint | A page seen and then hidden is the most visible fault an intro can have |
-| the sheet is a named dialog | Read its role and label | A screen reader says what this is |
+| the sheet is a named dialog | Read its role and label | A screen reader says what this is. If the label still says "Your name", the plan was never filled in, and that fails |
 | Skip is there and large enough to tap | Measured the button | 44 px each way |
 | the sheet covers the screen | Measured the canvas | |
 | the page behind cannot be reached | Looked for `inert` on everything behind | Tab and assistive tech stay on the sheet |
@@ -51,8 +51,8 @@ It runs these on a phone (390 by 844) and a laptop (1280 by 800), each as a firs
 | no sideways scroll | Compared the page's width with the screen's | |
 | nothing shifts when it hands over | Summed layout shift over the whole visit | 0.01 or less |
 | no errors in the console | Listened, and listed any file that answered 404 | |
-| frames keep up | Read the engine's own count of late frames | A warning, not a failure: see below |
-| Skip ends it at once, Escape ends it at once | Clicked and pressed | Gone within a second |
+| frames kept up, in a browser with no screen | Read the engine's own count of late frames | It can warn, never fail, and a pass here is not a pass on a phone: see below |
+| Skip ends it, Escape ends it, within a second and a half | Clicked and pressed, and timed | The fade is a third of a second; the rest is the page being given back |
 | it does not play twice in one visit | Reloaded the same tab | |
 | with reduced motion it never shows | Opened it as a visitor who asks for less motion | No sheet, no cover |
 | its script is fetched only when it plays | Compared the scripts loaded with and without the intro | Visitors who do not get it should not pay for it |
@@ -83,7 +83,7 @@ Then one still on five other shapes: a 360 px phone, a phone on its side, a squa
 - **Whether it is smooth on a real phone.** It prints which graphics chip drew the frames. On a developer's laptop that is a fast chip. A browser with no screen also draws each frame to completion before anyone sees it, so it cannot show the kinds of fault that only appear when time really runs.
 - **Safari and Firefox.** It drives a Chromium browser. The engine uses nothing unusual (canvas 2D, text drawing, `inert`, `fetch`), but look at it in Safari on a phone before a launch.
 
-So "frames keep up" is a warning line. It says the logic is sound and the machine was not struggling. It does not say a three-year-old phone will be.
+So the frames line is a warning line. It says the logic is sound and the machine was not struggling. It does not say a three-year-old phone will be.
 
 ## Real playback
 
@@ -97,7 +97,7 @@ Before calling it done, someone or something watches it play in a real browser w
 
   `late` near 0 and `coarser` 0 on a laptop is the normal result. A window that is hidden or covered is given few frames by the browser, and the numbers from it mean nothing.
 - **On a phone**, open the page with `?intro=1&intro-stats`. When it ends, the counts are written on the page. Tap them to dismiss.
-- **If neither is possible**, tell the owner it has not been watched for real, and ask them to open it once and say what they saw.
+- **If neither is possible**, tell the owner it has not been watched for real, and ask them to open it once and say what they saw. In a run with nobody to ask, the step stays open. Write it in the report as a thing not done. A passing checker does not close it.
 
 Reading the counts: `frames` and `late` are over the whole intro. `worstMs` is the longest gap between two frames. `coarser` is how many times it lowered its drawing size to keep up: 0 on anything recent, 1 or 2 on a weak phone, which is the design working. `startMs` is how long it took to draw its first frame after the script arrived.
 
@@ -105,7 +105,7 @@ Reading the counts: `frames` and `late` are over the whole intro. `worstMs` is t
 
 The intro is built to stay out of the page's own numbers, and it is worth confirming on a real project.
 
-- **The engine** is about 18 kB compressed as shipped, and less than half that once a bundler minifies it. It is fetched only when the intro plays.
-- **The gate and the stylesheet** are what every visitor gets: about 1.5 kB together.
+- **The engine** is about 21 kB compressed as shipped, and less than half that once a bundler minifies it. It is fetched only when the intro plays.
+- **The gate and the stylesheet** are what every visitor gets: about 2 kB together, compressed.
 - **Pictures** are fetched while the name draws, after the page's own.
 - **Largest Contentful Paint** is measured on the page under the sheet, so it should not change. If a speed test reports a worse score with the intro on, compare with `?intro=0`. Speed Index will be worse, because it measures how soon the screen stops changing, and an intro changes the screen for six seconds by design. Report that plainly; do not hide it by making the intro shorter than it should be.

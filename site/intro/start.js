@@ -4,12 +4,15 @@
   The engine (intro.js) is fetched only when the gate has decided the intro will play, so a
   visitor who has seen it, or who asks for less motion, never downloads it.
 
-  Colours come from the three --intro-* variables (set in styles.css to this page's own
-  tokens) and the type from the page's own <h1>.
+  Edit the plan. Leave intro.js alone unless the choreography itself has to change.
+  Give the name, and beside it the family and weight the page sets its headline in:
+    wordmark: { text: 'Halden', family: '"Fraunces", Georgia, serif', weight: 600 }
+  Left out, the type is read from the page's own <h1> when the engine starts, which an app that
+  draws its page by script may not have yet. Colours come from intro.css.
+  Every option is listed at the top of intro.js and in the skill's references/plan.md.
 */
 const plan = {
-  // The skill's own name, on two lines so it is large on a phone.
-  wordmark: { text: 'Cinematic\nintro', tracking: -0.015, leading: 0.94 },
+  wordmark: { text: 'Cinematic\nintro', family: '"Gloock", "Gloock Fallback", Georgia, serif', weight: 400, leading: 0.95 },
 };
 
 if (document.documentElement.dataset.intro === 'play') {

@@ -6,8 +6,11 @@
   never seen and then hidden. When intro.js is ready it puts its own sheet in the cover's
   place (data-intro="playing"), and when it is over it sets data-intro="done".
 
-  Set the three colours to the project's own tokens, here and nowhere else. The script reads
-  them from here, so the cover and the drawing always match.
+  Set the three colours to the project's own, here and nowhere else. The script reads them
+  from here, so the cover and the drawing always match. Write each as a plain value (the hex
+  a token stands for, with the token named beside it) and not as var(--token): this cover is
+  painted before any other stylesheet is sure to have arrived, and a variable that is still
+  empty leaves it see-through.
 
   Every rule below is written under html[data-intro]. That is deliberate: a page's own broad
   rules (button { }, canvas { }, [tabindex] { }) would otherwise outrank the sheet's, and a
@@ -16,7 +19,7 @@
 
 :root {
   --intro-ground: #14161b; /* the sheet: the project's dark neutral */
-  --intro-ink: #f3efe7; /* the outline and the letters: its light neutral */
+  --intro-ink: #f3efe7; /* the outline and the letters: the colour of the page's own ground, so they turn into the page */
   --intro-glow: #ffb25e; /* the light round them: its accent. "none" for no light */
   /* If the script never arrives, the cover lifts by itself after this long. */
   --intro-wait: 4s;

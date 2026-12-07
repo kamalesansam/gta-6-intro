@@ -71,6 +71,12 @@
         font-weight: 600;
         text-underline-offset: 3px;
       }
+      /* The gate plays nothing for a visitor who asks for less motion, so the link that replays it goes. */
+      @media (prefers-reduced-motion: reduce) {
+        .replay {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -78,7 +84,7 @@
       <h1>Your name</h1>
       <p>This page is the starter for the intro. It opens on the name above, drawn in this page's own heading face and in the three colours set at the top of intro.css.</p>
       <p>To use it, keep intro.css, intro.js and start.js beside your own page, copy the two marked parts of this page's head into yours, and put the name in start.js.</p>
-      <p><a href="?intro=1">Play it again</a></p>
+      <p class="replay"><a href="?intro=1">Play it again</a></p>
     </main>
 
     <!-- 3. The plan and the start. The engine itself is fetched only when the intro is going to play. -->
