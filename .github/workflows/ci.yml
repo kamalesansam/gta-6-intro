@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Validate, build, and play the intro in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Validate the plugin, the skill and the starter
+        run: npm run validate
+      - name: Build the demo page
+        run: npm run build
+      # The runner has Chrome but no graphics chip, so frames are drawn in software and the
+      # intro may run long. The length limit is loosened here; every other check is as strict.
+      - name: Play the starter and check every way out
+        run: npm run check:starter -- --max 14 --out intro-check/starter
+      - name: Play the demo page and check every way out
+        run: npm run check -- --max 14 --out intro-check/demo
+      - name: Keep the frames
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: intro-check
+          path: intro-check
+          retention-days: 14
