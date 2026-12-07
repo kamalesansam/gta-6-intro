@@ -1515,7 +1515,8 @@ function createPlayer(sheet, canvas, plan, on) {
       }
     },
     stats() {
-      return { frames: tally.frames, late: tally.late, worstMs: Math.round(tally.worst), startMs: Math.round(tally.first), coarser, scale: Number(q.toFixed(2)), length: beats ? Number(beats.end.toFixed(2)) : 0 };
+      const entered = name ? name.mark.glyphs[name.into] : null;
+      return { frames: tally.frames, late: tally.late, worstMs: Math.round(tally.worst), startMs: Math.round(tally.first), coarser, scale: Number(q.toFixed(2)), length: beats ? Number(beats.end.toFixed(2)) : 0, through: entered ? entered.text || '' : '', piece: name ? name.into : 0 };
     },
   };
 }

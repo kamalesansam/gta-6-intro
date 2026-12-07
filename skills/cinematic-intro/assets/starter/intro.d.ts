@@ -101,6 +101,6 @@ export function mount(plan?: IntroPlan): Promise<IntroEnd>;
 
 declare global {
   interface DocumentEventMap {
-    'intro:end': CustomEvent<{ how: IntroEnd; seconds: number; frames?: number; late?: number; worstMs?: number; startMs?: number; coarser?: number; scale?: number; length?: number }>;
+    'intro:end': CustomEvent<{ how: IntroEnd; seconds: number; frames?: number; late?: number; worstMs?: number; startMs?: number; coarser?: number; scale?: number; length?: number; through?: string; piece?: number }>;
   }
 }

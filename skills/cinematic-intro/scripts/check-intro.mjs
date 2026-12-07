@@ -190,7 +190,12 @@ const LOOK = () => {
       const colour = style.backgroundColor;
       if (colour && colour !== 'transparent' && !/,\s*0\)$/.test(colour)) return colour;
     }
-    return 'rgb(255, 255, 255)';
+    // No element there has a ground of its own. A body's background covers the whole screen
+    // unless the root has one, and with neither the screen is white.
+    const clear = (colour) => !colour || colour === 'transparent' || /,\s*0\)$/.test(colour);
+    const root = getComputedStyle(de).backgroundColor;
+    const body = document.body ? getComputedStyle(document.body).backgroundColor : '';
+    return !clear(root) ? root : !clear(body) ? body : 'rgb(255, 255, 255)';
   };
   const grounds = [];
   for (const share of [0.36, 0.43, 0.5, 0.57, 0.64]) {
@@ -224,6 +229,18 @@ const LOOK = () => {
   };
 };
 
+const BEAT = () =>
+  new Promise((done) => {
+    let frames = 0;
+    const from = performance.now();
+    const next = () => {
+      frames += 1;
+      if (performance.now() - from < 1000) requestAnimationFrame(next);
+      else done(frames);
+    };
+    requestAnimationFrame(next);
+  });
+
 const CHIP = () => {
   const gl = document.createElement('canvas').getContext('webgl');
   const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
@@ -244,7 +261,7 @@ const SHAPES = [
   { name: 'wide-monitor', width: 2560, height: 1080 },
 ];
 
-const report = { date: new Date().toISOString(), url: '', browser: '', chip: '', screens: {}, shapes: [], failed: 0, warned: 0 };
+const report = { date: new Date().toISOString(), url: '', browser: '', chip: '', rate: 0, screens: {}, shapes: [], failed: 0, warned: 0 };
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const fresh = (address) => address.replace(/#.*$/, '');
 
@@ -332,6 +349,7 @@ async function checkScreen(browser, screen) {
     report.screens[screen.name].stats = end;
     note(list, end.how === 'played' ? 'PASS' : 'FAIL', 'it plays to its end', `ended "${end.how}" after ${end.seconds} s`);
     note(list, end.seconds <= longest ? 'PASS' : 'FAIL', `it lasts no longer than ${longest} s`, `${end.seconds} s`);
+    if (end.piece !== undefined) note(list, 'NOTE', 'it flies through', end.through ? `the "${end.through}", piece ${end.piece} of the name counting from 0` : `piece ${end.piece} of the logo, counting from 0`);
     note(list, !after.sheet && !after.cover && after.intro === 'done' ? 'PASS' : 'FAIL', 'the sheet is gone afterwards', `data-intro="${after.intro}"`);
     note(list, !after.anyInert ? 'PASS' : 'FAIL', 'nothing is left inert', after.anyInert ? 'an element still has inert' : 'none');
     note(list, after.hasMain ? (after.focusInPage ? 'PASS' : 'FAIL') : 'WARN', 'the keyboard lands on the page', after.hasMain ? `focus on ${after.active}` : 'no <main> to land on');
@@ -352,7 +370,7 @@ async function checkScreen(browser, screen) {
       note(list, rest.length ? 'WARN' : 'PASS', 'the middle of the first screen is one ground', rest.length ? `${first.ground}, then ${rest.map((g) => `${g.ground} ${where(g)}`).join(', ')}. With no pictures the letters open onto all of it` : first.ground);
     }
     const share = end.frames ? Math.round((end.late / end.frames) * 100) : 0;
-    note(list, end.frames && share <= 5 && !end.coarser ? 'PASS' : 'WARN', 'frames kept up, in a browser with no screen', `${end.frames} frames, ${end.late} late (${share}%), slowest ${end.worstMs} ms, first after ${end.startMs} ms${end.coarser ? `, drawn coarser ${end.coarser} time(s)` : ''}`);
+    note(list, end.frames && share <= 5 && !end.coarser ? 'PASS' : 'WARN', 'frames kept up, in a browser with no screen', `${end.frames} frames, ${end.late} late (${share}%), slowest ${end.worstMs} ms, first after ${end.startMs} ms${end.coarser ? `, drawn coarser ${end.coarser} time(s)` : ''}${end.frames && share <= 5 && !end.coarser ? '' : '. A busy machine, or a laptop saving its battery, does this to any intro: run it again before reading anything into it'}`);
     playScripts = scripts;
     await context.close();
   }
@@ -507,6 +525,7 @@ report.browser = `${browserName} ${browser.version()}`;
 {
   const page = await browser.newPage();
   report.chip = await page.evaluate(CHIP).catch(() => 'unknown');
+  report.rate = await page.evaluate(BEAT).catch(() => 0);
   await page.close();
 }
 
@@ -523,7 +542,9 @@ await writeFile(join(out, 'report.json'), JSON.stringify(report, null, 2));
 
 const software = /swiftshader|llvmpipe|software/i.test(report.chip);
 console.log(`\nIntro check: ${report.url}`);
-console.log(`Browser: ${report.browser}. Drawn by: ${report.chip}${software ? ' (software: frame timings here say little)' : ''}\n`);
+console.log(`Browser: ${report.browser}. Drawn by: ${report.chip}${software ? ' (software: frame timings here say little)' : ''}`);
+// A laptop saving its battery, or a busy machine, gives a browser half its frames.
+console.log(`It is giving ${report.rate} frames a second${report.rate && report.rate < 50 ? '. That is slow: a laptop on low battery does this. Frame counts below will be low for any intro' : ''}.\n`);
 for (const [name, screen] of Object.entries(report.screens)) {
   console.log(`${name}, ${screen.size}`);
   for (const check of screen.checks) console.log(`  ${check.verdict}  ${check.what}${check.detail ? `: ${check.detail}` : ''}`);

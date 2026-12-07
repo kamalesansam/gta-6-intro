@@ -47,12 +47,13 @@ It runs these on a phone (390 by 844) and a laptop (1280 by 800), each as a firs
 | the page does not scroll behind it | Turned the wheel | |
 | it plays to its end | Waited for `intro:end` and read how it ended | `played`, not `failed` |
 | it lasts no longer than N s | Read its length | |
+| it flies through | Read which piece of the name the view entered | A note, not a check. `'auto'` chose it unless the plan gave a number; the frames show whether it is a good doorway |
 | the sheet is gone afterwards, nothing is left inert, the keyboard lands on the page, the page scrolls again | Looked at the page after the end | The page is given back whole |
 | no sideways scroll | Compared the page's width with the screen's | |
 | nothing shifts when it hands over | Summed layout shift over the whole visit | 0.01 or less. The hand-over adds none; the allowance is for the page's own settling, such as a font arriving |
 | no errors in the console | Listened, and listed any file that answered 404 | |
 | the middle of the first screen is one ground | Read the background behind fifteen points round the middle of the page's first screen | The name is drawn there. With no pictures its letters open onto the page, and two grounds behind one name split the opening. It can warn, never fail: see `references/choreography.md`, "What shows through the letters" |
-| frames kept up, in a browser with no screen | Read the engine's own count of late frames | It can warn, never fail, and a pass here is not a pass on a phone: see below |
+| frames kept up, in a browser with no screen | Read the engine's own count of late frames | It can warn, never fail, and a pass here is not a pass on a phone: see below. A busy machine, or a laptop saving its battery, warns here for any intro. Run it again |
 | Skip ends it, Escape ends it, within a second and a half | Clicked and pressed, and timed | The fade is a third of a second; the rest is the page being given back |
 | it does not play twice in one visit | Reloaded the same tab | |
 | with reduced motion it never shows | Opened it as a visitor who asks for less motion | No sheet, no cover |
@@ -81,7 +82,7 @@ Then one still on five other shapes: a 360 px phone, a phone on its side, a squa
 ## What the checker cannot tell you
 
 - **Whether it looks good.** Open the frame sheets. `references/choreography.md`, "Looking at the result", is the list to go through.
-- **Whether it is smooth on a real phone.** It prints which graphics chip drew the frames. On a developer's laptop that is a fast chip. A browser with no screen also draws each frame to completion before anyone sees it, so it cannot show the kinds of fault that only appear when time really runs.
+- **Whether it is smooth on a real phone.** It prints which graphics chip drew the frames, and how many frames a second the browser was giving before the intro started. A laptop on low battery gives half as many, and the frame counts are then half for any intro. On a developer's laptop that is a fast chip. A browser with no screen also draws each frame to completion before anyone sees it, so it cannot show the kinds of fault that only appear when time really runs.
 - **Safari and Firefox.** It drives a Chromium browser. The engine uses nothing unusual (canvas 2D, text drawing, `inert`, `fetch`), but look at it in Safari on a phone before a launch.
 
 So the frames line is a warning line. It says the logic is sound and the machine was not struggling. It does not say a three-year-old phone will be.

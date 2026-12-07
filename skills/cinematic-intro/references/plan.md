@@ -238,7 +238,7 @@ The whole length is in the `intro:end` event as `length`, and the checker prints
 
 - `<html data-intro>` is `play` from the gate until the engine takes over, `playing` while it plays, and `done` afterwards. It is absent when the intro was never going to play.
 - `<html data-intro-end>` says how it ended: `played`, `skipped`, `failed` or `late`.
-- The document gets an `intro:end` event, with `detail` holding `how`, `seconds`, and the frame counts. Start the page's own entrance from it if it has one:
+- The document gets an `intro:end` event, with `detail` holding `how`, `seconds`, the frame counts, and `through` and `piece`: the letter the view entered and its number. Start the page's own entrance from it if it has one:
 
 ```js
 const start = () => document.body.classList.add('is-ready');

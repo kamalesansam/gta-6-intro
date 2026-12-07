@@ -100,7 +100,7 @@ Put a short beat sheet in your reply, or in the project's spec file if it keeps 
 Copy `intro.css`, `intro.js` and `start.js` from `assets/starter/` into the project (and `intro.d.ts` if it is TypeScript). Then wire three things. `references/integration.md` has the exact form for each stack.
 
 1. **The stylesheet in the `<head>`**, loaded the ordinary blocking way, so the cover exists at the first paint.
-2. **The gate, inline in the `<head>`.** It is the function in `gate.js`, without its comment. `references/integration.md` has it whole, as a `<script>` block to paste. It must run before the first paint, so it cannot live in a bundle or load `async`.
+2. **The gate, inline in the `<head>`.** Paste the `<script>` block from `references/integration.md`, "The three wires". It is `gate.js` without its comment, so there is nothing to cut out by hand. It must run before the first paint, so it cannot live in a bundle or load `async`.
 3. **The start.** Load `start.js` once, on the client, on the page that plays it. It holds the plan, and fetches the engine only when the gate has said the intro will play.
 
 Then fill in what the starter cannot know.
@@ -119,7 +119,7 @@ Leave `intro.js` as it is. It is the part that took the testing, and the plan ca
 node "${CLAUDE_SKILL_DIR}/scripts/check-intro.mjs" http://localhost:5173/
 ```
 
-For a folder of plain files with no dev server, use `--serve <folder>` in place of the address. Where the project needs its dev server to show the page, start it in the background, give the checker its address, and stop it when you have finished. For a flight, pass `--max` with the length the owner agreed to. Installed as a plugin, the checker has what it needs beside it. Otherwise it needs the `playwright-core` package, and says how to add it without touching the project's `package.json`. It never downloads a browser. Its frames go to `./intro-check`, a folder that ignores itself, so they do not reach a commit. Delete it once you have looked, or leave it.
+For a folder of plain files with no dev server, use `--serve <folder>` in place of the address: `--serve .` from the folder that holds the page. Where the project needs its dev server to show the page, start it in the background, give the checker its address, and stop it when you have finished. For a flight, pass `--max` with the length the owner agreed to. Installed as a plugin, the checker has what it needs beside it. Otherwise it needs the `playwright-core` package, and says how to add it without touching the project's `package.json`. It never downloads a browser. Its frames go to `./intro-check`, a folder that ignores itself: `git add` passes over it, so it is safe to leave, and safe to delete once you have looked.
 
 Then do the two things the checker cannot:
 
