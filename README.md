@@ -100,6 +100,8 @@ Part of its report for this repo's demo page at phone size, from 2026-12-07 in C
 
 A browser without a screen proves the logic, not the smoothness on a real phone, and the checker says so. The skill tells Claude to look at the frames and to play it in a real window before calling it done.
 
+The demo page was also played in a real, visible Chrome window on a laptop with a 120 Hz screen, four times on 2026-12-07: 695 to 709 frames in the six seconds each time, one or two of them late, and the drawing never stepped down to a coarser size.
+
 ## What it needs
 
 - Claude Code, to use the skill.

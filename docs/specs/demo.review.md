@@ -107,3 +107,63 @@ At 390 the first screen is now one light ground to its foot, and the intro captu
 ### To fix (most important first)
 1. styles.css: make the `hidden` attribute win over the text button's display, for example `[data-replay][hidden] { display: none; }`, so the Save-Data path in site.js actually removes both replay links. Unblocks D2, D3, E2, F1.
 2. docs/specs/demo.md, Report content: write out each row's wording as build-site.mjs now produces it (with the measured values as named slots), so every visible string is in the spec; in the same templates join each number to its unit with a no-break space so "17 ms" never splits. Unblocks A4, E2, F1.
+
+## Round 3, 2026-12-07
+Verdict: PASS
+
+Method: the three retaken screenshots first, then the diff from ef15f5f to 9fa7c11 in site/, scripts/build-site.mjs, DESIGN.md and the spec. dist/ rebuilt (byte-identical to the one on disk) and served locally. Headless Chrome at 360x740, 390x844, 390x664, 430x932, 768x1024, 844x390, 1024x600, 1280x609, 1280x800, 1366x657. Web fonts held back 700 ms by intercepting every request to fonts/*.woff2, with layout shift summed by a PerformanceObserver from the first paint. Lighthouse 13.7.0 mobile re-run on both modes.
+
+Round 2 fixes: both verified. With Save-Data on, both replay links have `hidden` set, compute to display none and take 0 px; with reduced motion both are hidden too; with neither, both show. The spec's Report table matches the wording build-site.mjs writes, row for row, and every measured number in the report rows is joined to its unit by a no-break space.
+
+Font fallbacks, attacked hardest:
+- DESIGN.md section 3 and styles.css agree on all seven faces: size-adjust, ascent, descent and line-gap match to the hundredth.
+- The new em measures are right. Gloock's zero is 0.657 em in the shipped file, so 11 zeros are 7.227 em and 18 are 11.826 em, against 7.23em and 11.83em in the CSS.
+- No weight is asked for that is not shipped. The display faces carry 400 only, the UI faces 400 and 600; nothing asks for 700.
+- Layout shift with the fonts held back, using the shipped fallbacks (the macOS set): 0 at 360, 0.0002 at 390, 0.0001 at 430, 0.0002 at 768, 0.0001 at 1024, 0.0000 at 1280.
+- The Linux serif path, forced (the Times New Roman face, confirmed loaded): the same figures, 0 to 0.0002.
+- Control with no fallback faces: 0.1009 at 360 and 0.0159 at 390. That reproduces the CI failure and shows the faces are what removes it.
+- The Android faces (Noto Serif, Roboto) could not be exercised on this machine; DESIGN.md says they were checked from the font files, not on a device.
+
+### Checklist
+A1 PASS The changed CSS adds only @font-face blocks, measures, an alignment and a display rule: no colour, shadow, motion or decoration against rules 1 to 45; font-synthesis none still set (29); no banned family named, even as a fallback (28).
+A2 PASS Only the eight DESIGN.md tokens.
+A3 PASS Gloock 400 for h1 and h2, Instrument Sans 400 and 600 elsewhere, no unshipped weight requested, smallest text 13 px, tabular figures for measured values.
+A4 PASS Every visible string is in the spec, including the report rows and the new footnote ("Checked on 7 December 2026 in Chrome 158, running with no screen, at phone size (390 by 844). Graphics chip: Apple M3 Pro."); no em dashes, emoji or buzzwords.
+A5 PASS Real frames of this page's own intro and the checker's real report.
+B1 PASS Both full-page screenshots retaken and opened.
+B2 PASS Page overflow 0 at every size tested; gutters 16 px; targets 44 px or more.
+B3 PASS No app-scheme links; window.name fallback in the gate unchanged.
+B4 PASS svh only for the hero minimum and the 404; nothing animates in a viewport unit.
+C1 PASS Page script 718 B gz; engine 20,786 B gz measured, as the spec now says; site/intro/intro.js is identical to the skill's starter.
+C2 PASS Frames unchanged since round 2, AVIF with WebP fallback, lazy below the fold, all under 20 kB.
+C3 PASS Page transitions transform only.
+C4 PASS Re-run: performance, accessibility, best practices and SEO 100 with ?intro=0 (LCP 0.9 s, CLS 0, TBT 0 ms) and 100 with the intro on (LCP 0.9 s, CLS 0, TBT 20 ms).
+D1 PASS Nothing waits at opacity 0; the intro is the recorded exception.
+D2 PASS Reduced motion: no intro, no intro.js request, no replay links. Save-Data: the same.
+D3 PASS Copy puts the exact command on the clipboard, the button and the live region say "Copied." for 2 s; the refused path was unchanged since round 2, where it passed.
+D4 PASS Hover and press only on .button and .text-button.
+E1 PASS No open interface findings; Lighthouse lists no failing binary audit in either mode.
+E2 PASS Round 2 critique items resolved: replay links gone under Save-Data, number and unit kept together.
+E3 PASS Contrast unchanged (14.59, 8.56, 6.34, 8.59); focus as verified in round 2; Lighthouse accessibility 100.
+E4 PASS Nothing writes data.
+F1 PASS All ten acceptance criteria pass (below).
+F2 PASS No TODOs, placeholders or commented-out code.
+G PASS 404, unique titles and descriptions, OG image, favicon set and manifest, robots.txt, sitemap.xml, alt text, no dead ends; analytics recorded as a pending owner decision.
+
+### Acceptance criteria
+1 PASS The build accepts the starter only as shipped; check.json (10:36 UTC today) has failed 0 and warned 0.
+2 PASS Copy button bottom: 602 of 844 at 390, 543 of 664 at 390x664, 567 of 740 at 360, 437 of 800 and 342 of 609 at 1280, 366 of 657 at 1366, 338 of 600 at 1024. No overlaps among the hero's blocks at any size tested.
+3 PASS Page overflow 0 at 360; the strip scrolls inside its band.
+4 PASS Tokens only.
+5 PASS Gloock headings, sentence case, no digits; Instrument Sans elsewhere.
+6 PASS See D3.
+7 PASS See D2.
+8 PASS check.json layout shift 0.0002; measured 0 with the intro on at 390 and 360; at most 0.0002 with fonts held back.
+9 PASS 100 with ?intro=0 and 100 with the intro on, re-run here.
+10 PASS The game and publishers appear only in the footer line; the slug only in the commands, links and URLs.
+
+### Design critique
+At 390x844 the hero now sits in the middle of the first screen, 91 px of ground above the headline and 107 px below the replay link, and reads as a title on its card rather than a page with a hole at its foot. On shorter phones (390x664, 360x740) the content is taller than the screen, so it starts at the top as before and the command stays in view. The intro capture at 390 opens onto light in every window. Notes, none blocking: the 3em kept free for the clipboard error leaves a wider gap above "Play the intro again" than anywhere else in the panel; on a phone on its side (844x390) the command still starts below the first screen, which acceptance criterion 2 does not cover; the cut lengths ("About 6 s") use a plain space where the report rows now use a no-break one, harmless at every width tested.
+
+### To fix (most important first)
+None. Every checklist item and acceptance criterion passes.

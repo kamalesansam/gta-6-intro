@@ -128,7 +128,7 @@ Inputs: none from the visitor. The report rows come from a file made at build ti
 
 ## Budget
 
-JS: under 2 kB for the page's own script. The intro engine is fetched only when it plays (20,786 bytes compressed, as shipped). Images: five frames under 20 kB each. Fonts: 61 kB for three files.
+JS: under 2 kB for the page's own script. The intro engine is fetched only when it plays (20,828 bytes compressed, as shipped). Images: five frames under 20 kB each. Fonts: 61 kB for three files.
 
 ## Acceptance criteria
 
