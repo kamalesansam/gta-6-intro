@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cinematic intro: a Claude Code skill</title>
+    <meta name="description" content="A Claude Code skill that builds a film-style opening for any website from its own name, type and colours. One command to install." />
+    <link rel="canonical" href="https://kamalesansam.github.io/gta-6-intro/" />
+    <meta name="theme-color" content="#101a2c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cinematic intro: a Claude Code skill" />
+    <meta property="og:description" content="Builds a film-style opening for any website from its own name, type and colours. One command to install." />
+    <meta property="og:url" content="https://kamalesansam.github.io/gta-6-intro/" />
+    <meta property="og:image" content="https://kamalesansam.github.io/gta-6-intro/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The words Cinematic intro, lit, on a dark sheet." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="fonts/gloock-400.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- The intro: its stylesheet, then the page's own, then the gate, inline, before the first paint. -->
+    <link rel="stylesheet" href="intro/intro.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function (root, pages) {
+        try {
+          if (pages) {
+            var here = location.pathname.replace(/index\.html$/, '').replace(/(.)\/$/, '$1');
+            if (pages.indexOf(here) === -1) return;
+          }
+          var ask = new URLSearchParams(location.search).get('intro');
+          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var lean = !!(navigator.connection && navigator.connection.saveData);
+          if (ask === '0' || calm || lean || (location.hash && ask !== '1')) return;
+          var seen = false;
+          try {
+            seen = sessionStorage.getItem('intro:seen') === '1';
+            sessionStorage.setItem('intro:seen', '1');
+          } catch (e) {
+            // Storage is closed in some in-app browsers. The tab's own name remembers instead.
+            seen = /\bintro:seen\b/.test(window.name);
+            if (!seen) window.name += ' intro:seen';
+          }
+          if (ask === '1' || !seen) root.setAttribute('data-intro', 'play');
+        } catch (e) {
+          // No intro. The page is there.
+        }
+      })(document.documentElement, null);
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the page</a>
+
+    <header class="header">
+      <span class="brand">Cinematic intro</span>
+      <a class="text-button" href="https://github.com/kamalesansam/gta-6-intro">GitHub</a>
+    </header>
+
+    <main id="main">
+      <section class="wrap hero" aria-labelledby="hero-title">
+        <div class="hero-words">
+          <h1 id="hero-title">Open your site like a film.</h1>
+          <p class="lede">A skill for Claude Code. It reads your project, takes the name, the type and the colours it finds there, and builds a title sequence that plays once, for about six seconds.</p>
+        </div>
+        <div class="hero-side">
+          <div class="panel">
+            <p class="label" id="install-label">Install it</p>
+            <code class="command" id="command" tabindex="0" aria-labelledby="install-label">claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro</code>
+            <button class="button button-on-page" type="button" data-copy="command" data-copied="Copied.">Copy the command</button>
+            <p class="small soft">Needs Claude Code 2.1.292 or later.</p>
+            <p class="small status" role="status" aria-live="polite" data-copy-status></p>
+          </div>
+          <a class="text-button" href="?intro=1">Play the intro again</a>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="beats-title">
+        <div class="wrap">
+          <h2 id="beats-title">Six seconds, five beats.</h2>
+          <ol class="beats" tabindex="0" aria-label="Five frames of the intro, in order">
+          <li class="beat">
+            <picture>
+              <source srcset="frames/beat-1.avif" type="image/avif" />
+              <img src="frames/beat-1.webp" width="640" height="400" loading="lazy" decoding="async" alt="The name half drawn as a thin line of light on the dark sheet." />
+            </picture>
+            <p class="beat-name"><span class="num">0:01.4</span><span>Trace</span></p>
+            <p class="small soft">The outline of the name draws itself, one letter after another.</p>
+          </li>
+          <li class="beat">
+            <picture>
+              <source srcset="frames/beat-2.avif" type="image/avif" />
+              <img src="frames/beat-2.webp" width="640" height="400" loading="lazy" decoding="async" alt="The name filled in and lit, with a soft amber light round it." />
+            </picture>
+            <p class="beat-name"><span class="num">0:03.9</span><span>Light</span></p>
+            <p class="small soft">Light comes up behind the letters and they fill.</p>
+          </li>
+          <li class="beat">
+            <picture>
+              <source srcset="frames/beat-3.avif" type="image/avif" />
+              <img src="frames/beat-3.webp" width="640" height="400" loading="lazy" decoding="async" alt="The letters of the name as windows, with this page's headline showing through them." />
+            </picture>
+            <p class="beat-name"><span class="num">0:04.8</span><span>Open</span></p>
+            <p class="small soft">The letters turn into windows. Through them is this page.</p>
+          </li>
+          <li class="beat">
+            <picture>
+              <source srcset="frames/beat-4.avif" type="image/avif" />
+              <img src="frames/beat-4.webp" width="640" height="400" loading="lazy" decoding="async" alt="One letter grown to fill most of the screen, the page visible through its opening." />
+            </picture>
+            <p class="beat-name"><span class="num">0:05.9</span><span>Dive</span></p>
+            <p class="small soft">The view flies through the space one letter holds.</p>
+          </li>
+          <li class="beat">
+            <picture>
+              <source srcset="frames/beat-5.avif" type="image/avif" />
+              <img src="frames/beat-5.webp" width="640" height="400" loading="lazy" decoding="async" alt="The top of this page, as it stands when the intro has gone." />
+            </picture>
+            <p class="beat-name"><span class="num">0:06.1</span><span>Page</span></p>
+            <p class="small soft">That letter becomes the page. Nothing has to move.</p>
+          </li>
+          </ol>
+          <p class="small soft">These are frames of the intro on this page, at the times shown.</p>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="asks-title">
+        <h2 id="asks-title">Ask for it in one line.</h2>
+        <div class="asks">
+          <div class="ask">
+            <p class="ask-words">&ldquo;Add a cinematic intro to this site.&rdquo;</p>
+            <p class="soft">The short cut, from the name in your header and the colours in your stylesheet.</p>
+          </div>
+          <div class="ask">
+            <p class="ask-words">&ldquo;Make the intro fly through our three studio photos and end on &lsquo;Open studio, 14 March&rsquo;.&rdquo;</p>
+            <p class="soft">A flight through your own pictures, back out to an end card.</p>
+          </div>
+          <div class="ask">
+            <p class="ask-words">&ldquo;The intro is too fast. Slow the drawing down and let the name stand longer.&rdquo;</p>
+            <p class="soft">Two numbers in the plan change, and the checker runs again.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="cuts-title">
+        <div class="wrap">
+          <h2 id="cuts-title">Four cuts, by what you have.</h2>
+          <dl class="rows cuts">
+            <div class="row"><dt>Short</dt><dd>A name.</dd><dd class="num soft">About 6 s</dd></div>
+            <div class="row"><dt>Scene</dt><dd>And one picture, or a silent film.</dd><dd class="num soft">About 8.5 s</dd></div>
+            <div class="row"><dt>Flight</dt><dd>And two or three pictures with a doorway in each.</dd><dd class="num soft">About 12 s</dd></div>
+            <div class="row"><dt>Announcement</dt><dd>And the words to end on.</dd><dd class="num soft">About 14 s</dd></div>
+          </dl>
+          <p class="prose soft">With no pictures the letters open onto your own page, which is why the short cut can hand over without moving anything.</p>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="report-title">
+        <h2 id="report-title">It is checked in a real browser.</h2>
+        <p class="prose">The skill ships a checker. It plays the intro in Chrome and tests every way it can go. This is its report for this page.</p>
+        <dl class="rows">
+<!--checks-->
+        </dl>
+        <p class="small soft"><!--checked--> Not checked here: a real phone. The checker says the same.</p>
+      </section>
+
+      <section class="band" aria-labelledby="install-title">
+        <div class="wrap">
+          <h2 id="install-title">Install it.</h2>
+          <div class="steps">
+            <div class="step">
+              <p class="label">With one command</p>
+              <code class="command" tabindex="0">claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro</code>
+            </div>
+            <div class="step">
+              <p class="label">Inside Claude Code</p>
+              <code class="command" tabindex="0">/plugin marketplace add kamalesansam/gta-6-intro</code>
+              <code class="command" tabindex="0">/plugin install gta-6-intro@gta-6-intro</code>
+            </div>
+            <div class="step">
+              <p class="label">By hand</p>
+              <p class="soft">Copy the folder <span class="label">skills/cinematic-intro</span> from the repo into <span class="label">~/.claude/skills</span>.</p>
+            </div>
+          </div>
+          <p class="lede">Then ask: &ldquo;Add a cinematic intro to this site.&rdquo;</p>
+          <dl class="rows">
+            <div class="row"><dt>What it needs</dt><dd class="soft">Claude Code. For the checker: Node 20 or later, and Chrome or Edge.</dd></div>
+            <div class="row"><dt>What it does not do</dt><dd class="soft">No sound. No intro for visitors who ask for less motion. The flight needs pictures you own, made with a doorway in each. The checker drives Chromium only.</dd></div>
+          </dl>
+          <p><a class="button" href="https://github.com/kamalesansam/gta-6-intro">See the code on GitHub</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p class="label">Made by Sam Kamalesan. MIT licence.</p>
+      <div class="hero-words">
+        <p class="small soft">The repo is named for the title reveal it takes its craft from. It uses none of that game's art, logo, lettering or music, and is not affiliated with Rockstar Games or Take-Two Interactive.</p>
+        <p class="footer-links">
+          <a class="text-button" href="https://github.com/kamalesansam/gta-6-intro">GitHub</a>
+          <a class="text-button" href="?intro=1">Play the intro again</a>
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="intro/start.js"></script>
+    <script type="module" src="site.js"></script>
+  </body>
+</html>

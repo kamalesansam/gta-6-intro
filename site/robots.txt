@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kamalesansam.github.io/gta-6-intro/sitemap.xml

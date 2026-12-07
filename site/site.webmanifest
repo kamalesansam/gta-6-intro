@@ -1,0 +1,13 @@
+{
+  "name": "Cinematic intro",
+  "short_name": "Intro",
+  "description": "A Claude Code skill that builds a film-style opening for any website.",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#f6e8e6",
+  "theme_color": "#101a2c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
