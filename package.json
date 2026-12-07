@@ -1,6 +1,6 @@
 {
   "name": "gta-6-intro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A Claude Code skill that builds cinematic website intros, with the demo page and the checks that keep it honest.",
   "license": "MIT",
@@ -12,10 +12,10 @@
     "validate": "node scripts/validate.mjs",
     "build": "node scripts/build-site.mjs",
     "check": "node skills/cinematic-intro/scripts/check-intro.mjs --serve dist",
-    "check:starter": "node skills/cinematic-intro/scripts/check-intro.mjs --serve skills/cinematic-intro/assets/starter",
+    "check:starter": "node skills/cinematic-intro/scripts/check-intro.mjs --serve skills/cinematic-intro/assets/starter --placeholder",
     "report": "node scripts/build-site.mjs --first && node skills/cinematic-intro/scripts/check-intro.mjs --serve dist && cp intro-check/report.json site/data/check.json && node scripts/build-site.mjs"
   },
-  "devDependencies": {
+  "dependencies": {
     "playwright-core": "1.65.2"
   }
 }
