@@ -24,7 +24,38 @@ The intro is three files and three wires. The files are the same in every stack.
 
 Its three colours are plain values for the same reason. `--intro-ground: var(--color-ink)` is empty until the stylesheet that defines `--color-ink` has arrived, and until then the cover has no colour and the page shows through it. Copy the value the token stands for and name the token in a comment.
 
-**2. The gate, inline in the `<head>`.** The function in `gate.js` (everything after its opening comment), in a `<script>` with no `src`, `async`, `defer` or `type="module"`. `assets/starter/index.html` has exactly that block, ready to copy. It runs before the first paint and sets `data-intro="play"` on `<html>` when the intro should play. In a bundle it would run too late. It is small on purpose.
+**2. The gate, inline in the `<head>`.** The function in `gate.js`, in a `<script>` with no `src`, `async`, `defer` or `type="module"`. It runs before the first paint and sets `data-intro="play"` on `<html>` when the intro should play. In a bundle it would run too late. It is small on purpose. This is all of it, ready to paste:
+
+```html
+<script>
+  (function (root, pages) {
+    try {
+      if (pages) {
+        var here = location.pathname.replace(/index\.html$/, '').replace(/(.)\/$/, '$1');
+        if (pages.indexOf(here) === -1) return;
+      }
+      var ask = new URLSearchParams(location.search).get('intro');
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var lean = !!(navigator.connection && navigator.connection.saveData);
+      if (ask === '0' || calm || lean || (location.hash && ask !== '1')) return;
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem('intro:seen') === '1';
+        sessionStorage.setItem('intro:seen', '1');
+      } catch (e) {
+        // Storage is closed in some in-app browsers. The tab's own name remembers instead.
+        seen = /\bintro:seen\b/.test(window.name);
+        if (!seen) window.name += ' intro:seen';
+      }
+      if (ask === '1' || !seen) root.setAttribute('data-intro', 'play');
+    } catch (e) {
+      // No intro. The page is there.
+    }
+  })(document.documentElement, null);
+</script>
+```
+
+Its last line names the pages it plays on. The next section says when to change `null`.
 
 **3. The start.** `start.js` holds the plan and, at its foot, the few lines that start the intro. Load it once, on the client, on the page that plays it. It checks what the gate decided and fetches `intro.js` only if the answer was play:
 

@@ -75,6 +75,7 @@ const squeeze = (text) => text.replace(/\s+/g, ' ').trim();
 const gate = read(starter, 'gate.js');
 const gateBody = squeeze(gate.slice(gate.indexOf('(function (root, pages)')));
 check(squeeze(read(starter, 'index.html')).includes(gateBody), `${starter}/index.html does not carry gate.js word for word`);
+check(squeeze(read('skills', 'cinematic-intro', 'references', 'integration.md')).includes(gateBody), 'references/integration.md does not carry gate.js word for word in its block to paste');
 for (const variable of ['--intro-ground', '--intro-ink', '--intro-glow', '--intro-wait']) {
   check(read(starter, 'intro.css').includes(`${variable}:`), `${starter}/intro.css no longer sets ${variable}`);
 }

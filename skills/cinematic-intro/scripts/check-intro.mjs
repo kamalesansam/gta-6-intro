@@ -175,6 +175,30 @@ const LOOK = () => {
   const others = [...document.body.children].filter((el) => el !== sheet && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName));
   const paint = performance.getEntriesByType('paint').find((entry) => entry.name === 'first-paint');
   const main = document.querySelector('main, [role="main"]');
+  // What the middle of the screen stands on. The name is drawn there, and with no pictures its
+  // letters open onto whatever the page has behind them.
+  const screenArea = window.innerWidth * window.innerHeight;
+  const groundAt = (x, y) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (sheet && (el === sheet || sheet.contains(el))) continue;
+      // A ground is large. A button, a field or a small picture is something standing on one.
+      const r = el.getBoundingClientRect();
+      const inView = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+      if (inView < screenArea * 0.1) continue;
+      const style = getComputedStyle(el);
+      if (/^(IMG|VIDEO|CANVAS|PICTURE|SVG)$/i.test(el.tagName) || style.backgroundImage !== 'none') return 'a picture';
+      const colour = style.backgroundColor;
+      if (colour && colour !== 'transparent' && !/,\s*0\)$/.test(colour)) return colour;
+    }
+    return 'rgb(255, 255, 255)';
+  };
+  const grounds = [];
+  for (const share of [0.36, 0.43, 0.5, 0.57, 0.64]) {
+    for (const across of [0.3, 0.5, 0.7]) {
+      const ground = groundAt(window.innerWidth * across, window.innerHeight * share);
+      if (!grounds.some((seen) => seen.ground === ground)) grounds.push({ ground, share, across });
+    }
+  }
   return {
     intro: de.dataset.intro || null,
     sheet: !!sheet,
@@ -195,6 +219,7 @@ const LOOK = () => {
     spill: de.scrollWidth - window.innerWidth,
     view: [window.innerWidth, window.innerHeight],
     firstPaint: paint ? Math.round(paint.startTime) : null,
+    grounds,
     ic: window.__ic || null,
   };
 };
@@ -319,6 +344,13 @@ async function checkScreen(browser, screen) {
       note(list, moved.scrollY > after.scrollY ? 'PASS' : 'FAIL', 'the page scrolls again', `scrolled ${moved.scrollY - after.scrollY} px`);
     }
     note(list, errors.length ? 'FAIL' : 'PASS', 'no errors in the console', errors.length ? errors.slice(0, 3).join(' | ') : 'none');
+    // Looked at with the page at its top, where the intro left it. It can warn, never fail:
+    // an intro that opens onto a picture of its own is not affected by it.
+    if (after.scrollY === 0 && after.grounds.length) {
+      const [first, ...rest] = after.grounds;
+      const where = (g) => (g.share === first.share ? `beside it, ${Math.round(g.across * 100)}% across` : `from ${Math.round(g.share * 100)}% down`);
+      note(list, rest.length ? 'WARN' : 'PASS', 'the middle of the first screen is one ground', rest.length ? `${first.ground}, then ${rest.map((g) => `${g.ground} ${where(g)}`).join(', ')}. With no pictures the letters open onto all of it` : first.ground);
+    }
     const share = end.frames ? Math.round((end.late / end.frames) * 100) : 0;
     note(list, end.frames && share <= 5 && !end.coarser ? 'PASS' : 'WARN', 'frames kept up, in a browser with no screen', `${end.frames} frames, ${end.late} late (${share}%), slowest ${end.worstMs} ms, first after ${end.startMs} ms${end.coarser ? `, drawn coarser ${end.coarser} time(s)` : ''}`);
     playScripts = scripts;

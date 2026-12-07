@@ -112,7 +112,17 @@ Thin faces work, but the letters are the windows, so a face with real stems show
 
 Which piece the view flies through: a number, or `'auto'`. Pieces are counted from 0 along the whole name, on through a second line. Spaces and line breaks are not counted. In `'Northwind\nTrading'`, `0` is the N and `9` is the T.
 
-`'auto'` picks the piece that holds the most space, rounder first, leaning toward the middle of the word. Look at what it picked. A round letter (o, e, a, d, p, b, q, g, c, O, U) makes the best doorway, because the space it holds opens into a round window. A stem (l, i, I, t) makes a slit. If the choice looks odd in the frames, set a number.
+The opening is the letter's own outline with its dents filled in, so the letter decides the shape of the window:
+
+| Letters | Open as |
+| --- | --- |
+| o, O, e, c, C, G, Q, a, 0 | A round window. The best doorway |
+| H, M, N, U, n, m, u | A square one. Reads as a door |
+| d, b, p, q, P, R, k, W, V, A | A lopsided one: a bowl with a stem, or a wedge |
+| l, i, I, t, f, j | A slit |
+| &, +, and other signs | A blob |
+
+`'auto'` takes the roomiest letter, rounder before roomier, leaning toward the middle, and takes a letter before a sign. In a name with an o it enters the o. Look at what it picked in the frames. If a better letter is nearby, set a number.
 
 ## colours
 

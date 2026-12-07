@@ -17,7 +17,7 @@ Three kinds of check, in this order: the script, your eyes, a real playback. An 
 node "${CLAUDE_SKILL_DIR}/scripts/check-intro.mjs" http://localhost:4321/
 ```
 
-Give it the page without `?intro=1`. It opens a fresh visit for each check, so the intro plays by itself, and one of the checks is that a reload does not replay it.
+Give it the page without `?intro=1`. It opens a fresh visit for each check, so the intro plays by itself, and one of the checks is that a reload does not replay it. If the page needs the project's dev server, start that in the background first and stop it afterwards. Check the built site as well when the project has a build: a bundler is where a gate gets moved or an import gets inlined.
 
 | Option | What it does |
 | --- | --- |
@@ -49,8 +49,9 @@ It runs these on a phone (390 by 844) and a laptop (1280 by 800), each as a firs
 | it lasts no longer than N s | Read its length | |
 | the sheet is gone afterwards, nothing is left inert, the keyboard lands on the page, the page scrolls again | Looked at the page after the end | The page is given back whole |
 | no sideways scroll | Compared the page's width with the screen's | |
-| nothing shifts when it hands over | Summed layout shift over the whole visit | 0.01 or less |
+| nothing shifts when it hands over | Summed layout shift over the whole visit | 0.01 or less. The hand-over adds none; the allowance is for the page's own settling, such as a font arriving |
 | no errors in the console | Listened, and listed any file that answered 404 | |
+| the middle of the first screen is one ground | Read the background behind fifteen points round the middle of the page's first screen | The name is drawn there. With no pictures its letters open onto the page, and two grounds behind one name split the opening. It can warn, never fail: see `references/choreography.md`, "What shows through the letters" |
 | frames kept up, in a browser with no screen | Read the engine's own count of late frames | It can warn, never fail, and a pass here is not a pass on a phone: see below |
 | Skip ends it, Escape ends it, within a second and a half | Clicked and pressed, and timed | The fade is a third of a second; the rest is the page being given back |
 | it does not play twice in one visit | Reloaded the same tab | |
@@ -71,7 +72,7 @@ Then one still on five other shapes: a 360 px phone, a phone on its side, a squa
 | covered before first paint fails | The gate is in a bundle, or has `defer`, `async` or `type="module"`, or sits below the page's content. It must be a plain inline script in the head. Or the stylesheet loads late. |
 | ended "late" | The start ran more than four seconds after the page appeared, so the cover had already lifted and the intro rightly stood down. On a dev server this can be a slow first compile; run it again. If it repeats, the start is behind something slow. |
 | ended "failed" | Open the console. A font or colour the canvas cannot read, or a picture address. |
-| nothing shifts fails | Something in the page reacts to the intro ending: a class that changes layout, a scrollbar being hidden and shown, a font arriving late. The engine itself moves nothing. |
+| nothing shifts fails | Something in the page reacts to the intro ending: a class that changes layout, a scrollbar being hidden and shown. Or a font arrives late and the text takes a different amount of room: give the page fallback faces sized to match, and set headline measures in `em`, not `ch`, which is measured from whichever face is showing. The engine itself moves nothing. |
 | the keyboard lands on the page: no `<main>` | Give the page a `<main>`, or set `returnFocus` to what it does have. |
 | its script is fetched only when it plays: warning | `intro.js` is imported statically somewhere. Make it `import()`. |
 | with no scripts the page still appears fails | The safety animation on the cover was removed or overridden in the stylesheet. |

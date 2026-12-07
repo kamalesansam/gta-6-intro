@@ -754,11 +754,14 @@ function createPlayer(sheet, canvas, plan, on) {
     study(mark);
     let into = 0;
     if (through === 'auto' || through == null) {
-      // The piece that holds the most space, the rounder the better, leaning toward the middle.
+      // The piece that makes the best doorway: roomy, but round before roomy, since a round
+      // opening reads as a window and a boxy or lopsided one does not. It leans toward the
+      // middle. A sign (an ampersand, a plus) opens as a blob, so a letter is taken first.
       let best = -1;
       mark.glyphs.forEach((g, i) => {
         const off = Math.abs((g.ink.l + g.ink.r) / 2) / Math.max(1, mark.box.w / 2);
-        const score = g.door.r * g.door.round ** 0.7 * (1 - 0.15 * off);
+        const sign = g.text && !/[\p{L}\p{N}]/u.test(g.text) ? 0.6 : 1;
+        const score = g.door.r * g.door.round ** 1.6 * (1 - 0.15 * off) * sign;
         if (score > best) {
           best = score;
           into = i;

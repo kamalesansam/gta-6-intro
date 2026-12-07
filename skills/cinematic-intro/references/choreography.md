@@ -49,7 +49,7 @@ The defaults add up to about six seconds for the short cut. They are a starting 
 
 - **Use the name people say.** "Halden", not "Halden Studio Ltd". Up to about twelve letters on a line. A longer name goes on two lines with `\n`, which also makes it larger on a phone.
 - **Use the face the page uses for headlines**, in a weight the page loads. The letters are the windows, so stems with some width show more. A hairline face still works, as a subtler opening.
-- **Pick the letter to enter.** The engine opens the whole space that letter holds: the bowl of an o, the cup of a U, the arch of an n. Round letters make round windows and look deliberate. A stem makes a slit. `through: 'auto'` usually finds the roundest letter near the middle; look at what it chose and override it if a better one is nearby.
+- **Pick the letter to enter.** The engine opens that letter's outline with its dents filled in. An o, an e or a c opens as a round window and looks deliberate. An H or an n opens as a door. A letter with a stem and a bowl (d, b, p), or a wedge (W, A), opens lopsided, a stem opens as a slit, and a sign such as an ampersand opens as a blob. `through: 'auto'` takes the roundest roomy letter near the middle and leaves signs alone; look at what it chose and override it if a better one is nearby. `references/plan.md` has the table.
 - **A logo instead of text** works the same way, from its path data. See `references/plan.md`.
 - **Nothing shifts.** If a line is set under the name, the name stands a little higher from the first frame, so it does not move when the line arrives. Keep that property if you ever add an ornament: reserve its space from the start.
 
@@ -59,7 +59,7 @@ Three colours, taken from the project: the sheet, the ink, and the light.
 
 - **The sheet** is the project's dark neutral. A real charcoal or navy, not pure black: pure black makes the glow look like a sticker.
 - **The ink** is its light neutral, for the outline and the fill.
-- **The light** is its accent, or a warm colour near it. It is drawn as soft light added over the sheet, so a mid-bright, saturated colour works and a very dark one disappears.
+- **The light** is its accent, or a warm colour near it. It is drawn as soft light added over the sheet, so a mid-tone or brighter works: a rust, a teal, an amber. A colour nearer black than the middle (a navy, a bottle green, a burgundy) adds almost nothing. Lighten it for the glow, or use none.
 - **A blend in the fill** (`fill: ['#ffd08a', '#ff7a59', '#a23b72']`) is the one place a gradient earns its keep. Use it when the brand has such a blend, not to decorate.
 - **A light sheet** is possible: light ground, dark ink. Light does not show on a light ground, so there is no glow, and the opening is quieter. Use it when the page's first screen is dark.
 
