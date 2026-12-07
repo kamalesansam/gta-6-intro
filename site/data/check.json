@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-07T09:59:48.487Z",
-  "url": "http://127.0.0.1:61884/",
+  "date": "2026-12-07T10:36:02.517Z",
+  "url": "http://127.0.0.1:49451/",
   "browser": "chrome 158.0.8127.108",
   "chip": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
   "screens": {
@@ -10,7 +10,7 @@
         {
           "verdict": "PASS",
           "what": "the page is covered before it is first painted",
-          "detail": "gate at 14 ms, first paint at 84 ms"
+          "detail": "gate at 14 ms, first paint at 36 ms"
         },
         {
           "verdict": "PASS",
@@ -26,152 +26,6 @@
           "verdict": "PASS",
           "what": "the sheet covers the screen",
           "detail": "390 x 844"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the page behind cannot be reached while it plays",
-          "detail": "everything behind is inert"
-        },
-        {
-          "verdict": "PASS",
-          "what": "Tab reaches Skip",
-          "detail": "focus on button.intro-skip"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the page does not scroll behind it",
-          "detail": "scrolled 0 px"
-        },
-        {
-          "verdict": "PASS",
-          "what": "it plays to its end",
-          "detail": "ended \"played\" after 6.01 s"
-        },
-        {
-          "verdict": "PASS",
-          "what": "it lasts no longer than 8 s",
-          "detail": "6.01 s"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the sheet is gone afterwards",
-          "detail": "data-intro=\"done\""
-        },
-        {
-          "verdict": "PASS",
-          "what": "nothing is left inert",
-          "detail": "none"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the keyboard lands on the page",
-          "detail": "focus on main#main"
-        },
-        {
-          "verdict": "PASS",
-          "what": "no sideways scroll",
-          "detail": "0 px"
-        },
-        {
-          "verdict": "PASS",
-          "what": "nothing shifts when it hands over",
-          "detail": "layout shift 0.0000"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the page scrolls again",
-          "detail": "scrolled 400 px"
-        },
-        {
-          "verdict": "PASS",
-          "what": "no errors in the console",
-          "detail": "none"
-        },
-        {
-          "verdict": "PASS",
-          "what": "frames kept up, in a browser with no screen",
-          "detail": "360 frames, 0 late (0%), slowest 17 ms, first after 35 ms"
-        },
-        {
-          "verdict": "PASS",
-          "what": "Skip ends it within a second and a half",
-          "detail": "gone 496 ms after the click"
-        },
-        {
-          "verdict": "PASS",
-          "what": "after Skip the page is whole",
-          "detail": "focus on main#main"
-        },
-        {
-          "verdict": "PASS",
-          "what": "it does not play twice in one visit",
-          "detail": "the page shows at once"
-        },
-        {
-          "verdict": "PASS",
-          "what": "Escape ends it within a second and a half",
-          "detail": "gone 441 ms after the key"
-        },
-        {
-          "verdict": "PASS",
-          "what": "with reduced motion it never shows",
-          "detail": "the page shows at once"
-        },
-        {
-          "verdict": "PASS",
-          "what": "its script is fetched only when it plays",
-          "detail": "intro.js"
-        },
-        {
-          "verdict": "PASS",
-          "what": "a link to a place on the page skips it",
-          "detail": "the page shows at once"
-        },
-        {
-          "verdict": "PASS",
-          "what": "with no scripts the page still appears",
-          "detail": "after 4.2 s"
-        },
-        {
-          "verdict": "PASS",
-          "what": "on a processor six times slower it still ends",
-          "detail": "ended \"played\" after 6.15 s: 338 frames, 13 late, coarser 1"
-        }
-      ],
-      "stats": {
-        "how": "played",
-        "seconds": 6.01,
-        "frames": 360,
-        "late": 0,
-        "worstMs": 17,
-        "startMs": 35,
-        "coarser": 0,
-        "scale": 2,
-        "length": 6.05
-      }
-    },
-    "laptop": {
-      "size": "1280 x 800",
-      "checks": [
-        {
-          "verdict": "PASS",
-          "what": "the page is covered before it is first painted",
-          "detail": "gate at 10 ms, first paint at 28 ms"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the sheet is a named dialog",
-          "detail": "\"Cinematic intro. Intro\""
-        },
-        {
-          "verdict": "PASS",
-          "what": "Skip is there and large enough to tap",
-          "detail": "\"Skip\" 64 x 44 px"
-        },
-        {
-          "verdict": "PASS",
-          "what": "the sheet covers the screen",
-          "detail": "1280 x 800"
         },
         {
           "verdict": "PASS",
@@ -221,7 +75,7 @@
         {
           "verdict": "PASS",
           "what": "nothing shifts when it hands over",
-          "detail": "layout shift 0.0000"
+          "detail": "layout shift 0.0002"
         },
         {
           "verdict": "PASS",
@@ -235,13 +89,18 @@
         },
         {
           "verdict": "PASS",
+          "what": "the middle of the first screen is one ground",
+          "detail": "rgb(246, 232, 230)"
+        },
+        {
+          "verdict": "PASS",
           "what": "frames kept up, in a browser with no screen",
-          "detail": "361 frames, 0 late (0%), slowest 17 ms, first after 37 ms"
+          "detail": "360 frames, 0 late (0%), slowest 17 ms, first after 33 ms"
         },
         {
           "verdict": "PASS",
           "what": "Skip ends it within a second and a half",
-          "detail": "gone 495 ms after the click"
+          "detail": "gone 511 ms after the click"
         },
         {
           "verdict": "PASS",
@@ -256,7 +115,7 @@
         {
           "verdict": "PASS",
           "what": "Escape ends it within a second and a half",
-          "detail": "gone 456 ms after the key"
+          "detail": "gone 465 ms after the key"
         },
         {
           "verdict": "PASS",
@@ -276,16 +135,167 @@
         {
           "verdict": "PASS",
           "what": "with no scripts the page still appears",
-          "detail": "after 4.2 s"
+          "detail": "after 4.3 s"
+        },
+        {
+          "verdict": "PASS",
+          "what": "on a processor six times slower it still ends",
+          "detail": "ended \"played\" after 6.13 s: 342 frames, 13 late, coarser 1"
         }
       ],
       "stats": {
         "how": "played",
         "seconds": 6.02,
-        "frames": 361,
+        "frames": 360,
         "late": 0,
         "worstMs": 17,
-        "startMs": 37,
+        "startMs": 33,
+        "coarser": 0,
+        "scale": 2,
+        "length": 6.05
+      }
+    },
+    "laptop": {
+      "size": "1280 x 800",
+      "checks": [
+        {
+          "verdict": "PASS",
+          "what": "the page is covered before it is first painted",
+          "detail": "gate at 9 ms, first paint at 80 ms"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the sheet is a named dialog",
+          "detail": "\"Cinematic intro. Intro\""
+        },
+        {
+          "verdict": "PASS",
+          "what": "Skip is there and large enough to tap",
+          "detail": "\"Skip\" 64 x 44 px"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the sheet covers the screen",
+          "detail": "1280 x 800"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the page behind cannot be reached while it plays",
+          "detail": "everything behind is inert"
+        },
+        {
+          "verdict": "PASS",
+          "what": "Tab reaches Skip",
+          "detail": "focus on button.intro-skip"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the page does not scroll behind it",
+          "detail": "scrolled 0 px"
+        },
+        {
+          "verdict": "PASS",
+          "what": "it plays to its end",
+          "detail": "ended \"played\" after 6 s"
+        },
+        {
+          "verdict": "PASS",
+          "what": "it lasts no longer than 8 s",
+          "detail": "6 s"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the sheet is gone afterwards",
+          "detail": "data-intro=\"done\""
+        },
+        {
+          "verdict": "PASS",
+          "what": "nothing is left inert",
+          "detail": "none"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the keyboard lands on the page",
+          "detail": "focus on main#main"
+        },
+        {
+          "verdict": "PASS",
+          "what": "no sideways scroll",
+          "detail": "0 px"
+        },
+        {
+          "verdict": "PASS",
+          "what": "nothing shifts when it hands over",
+          "detail": "layout shift 0.0000"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the page scrolls again",
+          "detail": "scrolled 400 px"
+        },
+        {
+          "verdict": "PASS",
+          "what": "no errors in the console",
+          "detail": "none"
+        },
+        {
+          "verdict": "PASS",
+          "what": "the middle of the first screen is one ground",
+          "detail": "rgb(246, 232, 230)"
+        },
+        {
+          "verdict": "PASS",
+          "what": "frames kept up, in a browser with no screen",
+          "detail": "359 frames, 0 late (0%), slowest 17 ms, first after 35 ms"
+        },
+        {
+          "verdict": "PASS",
+          "what": "Skip ends it within a second and a half",
+          "detail": "gone 503 ms after the click"
+        },
+        {
+          "verdict": "PASS",
+          "what": "after Skip the page is whole",
+          "detail": "focus on main#main"
+        },
+        {
+          "verdict": "PASS",
+          "what": "it does not play twice in one visit",
+          "detail": "the page shows at once"
+        },
+        {
+          "verdict": "PASS",
+          "what": "Escape ends it within a second and a half",
+          "detail": "gone 464 ms after the key"
+        },
+        {
+          "verdict": "PASS",
+          "what": "with reduced motion it never shows",
+          "detail": "the page shows at once"
+        },
+        {
+          "verdict": "PASS",
+          "what": "its script is fetched only when it plays",
+          "detail": "intro.js"
+        },
+        {
+          "verdict": "PASS",
+          "what": "a link to a place on the page skips it",
+          "detail": "the page shows at once"
+        },
+        {
+          "verdict": "PASS",
+          "what": "with no scripts the page still appears",
+          "detail": "after 4.3 s"
+        }
+      ],
+      "stats": {
+        "how": "played",
+        "seconds": 6,
+        "frames": 359,
+        "late": 0,
+        "worstMs": 17,
+        "startMs": 35,
         "coarser": 0,
         "scale": 2,
         "length": 6.05

@@ -55,3 +55,55 @@ At 390 the hierarchy is right: the headline is the largest thing, the command an
 6. build-site.mjs: map the report details to plain words while keeping every measured value from check.json, use curly quotes, and word the Skip row so the label and the 520 ms agree. Set the "By hand" paths at the prose size, 600 weight, instead of the 14 px label class. Unblocks A4, E2.
 7. docs/specs/demo.md: record analytics under "Owner decisions and exceptions" as pending, with the default shipped (no analytics) and what ships if the owner decides otherwise. Unblocks G.
 8. Correct two stale statements: the spec's Budget line gives the engine as about 18 kB compressed, measured 20,660 B gz; DESIGN.md section 8 says the hero has an svh minimum height that styles.css does not set. Fix the docs or the code so they agree. Unblocks C1 and F1 evidence.
+
+## Round 2, 2026-12-07
+Verdict: FAIL
+
+Method: the three retaken screenshots first, then the diff from round 1 to ef15f5f in site/, scripts/build-site.mjs, DESIGN.md and the spec. dist/ rebuilt with `node scripts/build-site.mjs` (byte-identical to the committed build; dot folders no longer copied) and served locally. Headless Chrome at 320x568, 360x740, 390x844, 390x664, 430x932, 768x1024, 844x390, 1024x600, 1280x609, 1280x800, 1366x657. Lighthouse 13.7.0 mobile run here on both modes.
+
+Round 1 fixes: 1, 3, 4, 5, 6, 7 and 8 verified. Fix 2 is half done: the reduced-motion rule works, the Save-Data path does not (below).
+
+### Checklist
+A1 PASS No breach of rules 1 to 45 in the changed files: no shadows, gradients, blur, pills, icons, emoji, italic or opacity hovers; `.visually-hidden` and `.arg` add no colour or motion. Intro-only items remain the recorded exceptions.
+A2 PASS Only the eight DESIGN.md tokens; `.path` and `.visually-hidden` add none.
+A3 PASS Gloock 400 for h1 and h2, Instrument Sans 400 and 600 elsewhere, `.path` uses the shipped 600, smallest text 13 px, timecodes and values tabular.
+A4 FAIL The report rows are now plain sentences, but their wording ("The cover was up at ... ms", "Played in full, in ... s", "On the main part of the page", and the rest) exists only in the `shown` map of build-site.mjs; the spec's Report content does not carry these strings. No em dashes, emoji or buzzwords.
+A5 PASS Five regenerated frames of this page's own intro (trace now at 0:02.2, fully drawn) and the checker's real report.
+B1 PASS Both full-page screenshots retaken and opened.
+B2 PASS Page overflow 0 at every size tested, command fields 0 px internal overflow, gutters 16 px, no target under 44 px.
+B3 PASS No app-scheme links; gate still falls back to window.name.
+B4 PASS `100svh` is a layout height only (hero minimum, 404); nothing animates in a viewport unit; DESIGN.md section 8 and styles.css now agree.
+C1 PASS Page script 718 B gz against 2 kB; engine 20,660 B gz, as the spec now states.
+C2 PASS AVIF with WebP fallback, lazy below the fold, frames 4.6 to 13.4 kB; single 640 w candidate per frame.
+C3 PASS Page transitions transform only.
+C4 PASS Re-run here: performance, accessibility, best practices and SEO all 100 with ?intro=0 (LCP 0.9 s, CLS 0, TBT 0 ms) and with the intro on (LCP 0.9 s, CLS 0, TBT 20 ms).
+D1 PASS Nothing waits at opacity 0; the intro is the recorded exception.
+D2 FAIL Reduced motion: both replay links hidden, intro.js never requested (verified). Save-Data: site.js sets `hidden` on both links, but `.text-button { display: inline-flex }` overrides the attribute, so both stay visible (computed display inline-flex and flex) and still lead to a reload that plays nothing.
+D3 FAIL Copy: clipboard gets exactly `claude plugin install gta-6-intro --marketplace kamalesansam/gta-6-intro`, button says "Copied." for 2 s, live region says "Copied." then clears. Refused: full command selected, the spec sentence shown, the link below moves 0 px. Hand copy by click and Cmd+C gives the exact text for all four commands. Fails only on the Save-Data replay links above.
+D4 PASS Hover and press only on .button and .text-button.
+E1 PASS Round 1 findings closed: no inner ring on the strip (screenshot after ArrowRight shows none), no dead tab stops (tab order: skip link, GitHub, Copy, Play again, frames strip, See the code, GitHub, Play again), no naming on code. The one open finding is the Save-Data one under D2.
+E2 FAIL Critique findings 1 and 2 below; finding 1 ties to fix 2.
+E3 PASS Contrast unchanged and measured (14.59, 8.56, 6.34, 8.59); focus visible on both grounds; Lighthouse accessibility 100.
+E4 PASS Nothing writes data.
+F1 FAIL All ten acceptance criteria pass, but the D2 and A4 items stand.
+F2 PASS No TODOs, placeholders or commented-out code; the build fills both markers.
+G PASS 404, unique titles and descriptions, OG image 1200 x 630, favicon set and manifest, robots.txt, sitemap.xml, alt text, no dead ends; analytics now recorded as a pending owner decision with none shipped.
+
+### Acceptance criteria
+1 PASS The build still refuses a starter that differs; check.json (09:59 UTC today) has failed 0 and warned 0 at phone and laptop size.
+2 PASS Copy button bottom: 543 of 844 and 543 of 664 at 390, 567 of 740 at 360, 437 of 800 and 342 of 609 at 1280, 366 of 657 at 1366, 338 of 600 at 1024. No overlaps among header, headline, sentence, label, command, button, notes and link at any size tested.
+3 PASS Page overflow 0 at 360; the strip scrolls inside its band.
+4 PASS Tokens only.
+5 PASS Gloock headings, sentence case, no digits; Instrument Sans elsewhere.
+6 PASS See D3.
+7 PASS Reduced motion with ?intro=1: no data-intro, no intro.js request.
+8 PASS check.json layout shift 0.0000; Lighthouse CLS 0 with the intro on.
+9 PASS 100 with ?intro=0, 100 with the intro on, re-run in this review.
+10 PASS The game and publishers appear only in the footer line; the slug only in the commands, links and URLs.
+
+### Design critique
+At 390 the first screen is now one light ground to its foot, and the intro captures at 390x664, 844x390 and 1280x609 show every letter opening onto light only, which was the point of the change. The commands now break between words ("gta-6-intro" then "--marketplace ..."), and the paths in "By hand" sit at prose size. What still reads unfinished: (1) under reduced data the two "Play the intro again" links offer something that cannot happen; (2) in the report, "The slowest took 17 ms." breaks with "ms." alone on the next line at 390, number apart from its unit. Not blocking: at 390x844 about 180 px of empty ground sits under "Play the intro again" before the band, and on a phone on its side (844x390) the command starts below the first screen, which acceptance criterion 2 does not cover; the checker's row label "in a browser with no screen" sits oddly beside the footnote's "drawn by Apple M3 Pro".
+
+### To fix (most important first)
+1. styles.css: make the `hidden` attribute win over the text button's display, for example `[data-replay][hidden] { display: none; }`, so the Save-Data path in site.js actually removes both replay links. Unblocks D2, D3, E2, F1.
+2. docs/specs/demo.md, Report content: write out each row's wording as build-site.mjs now produces it (with the measured values as named slots), so every visible string is in the spec; in the same templates join each number to its unit with a no-break space so "17 ms" never splits. Unblocks A4, E2, F1.

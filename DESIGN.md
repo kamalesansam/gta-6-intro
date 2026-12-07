@@ -81,17 +81,23 @@ Scale, generated from `slope = (max - min) / 890`, `intercept = min - slope * 39
 | `--fs-button`, `--fs-input` | 16 px | `1rem` |
 | `--fs-small` | 13 to 14 px | `clamp(0.8125rem, 0.785rem + 0.112vw, 0.875rem)` |
 
-Leading: hero 1, h2 1.05, lede 1.35, prose 1.45, UI 1.4, small 1.5. Tracking: hero and h2 -0.015em, everything else 0. Measure: prose 34rem, h2 18ch with `text-wrap: balance`.
+Leading: hero 1, h2 1.05, lede 1.35, prose 1.45, UI 1.4, small 1.5. Tracking: hero and h2 -0.015em, everything else 0. Measure: prose 34rem; the hero 11 zeros of Gloock and an h2 18, both with `text-wrap: balance`. Those two are written in em (`7.23em`, `11.83em`; a zero of Gloock is 0.657 em), because a measure in `ch` is taken from whichever face is showing and would change width when Gloock arrives.
 
 Numerals: timecodes, lengths and measured values are Instrument Sans with `font-variant-numeric: tabular-nums`. No digits in an h1 or h2.
 
-Loading: self-hosted WOFF2, `font-display: swap`, Gloock preloaded (it sets the largest text on the first screen). Fallbacks matched from the shipped files:
+Loading: self-hosted WOFF2, `font-display: swap`, Gloock preloaded (it sets the largest text on the first screen). Fallbacks matched from the shipped files, one set for each kind of system, since no one system face is everywhere:
 
-| Web face | Fallback | size-adjust | ascent | descent | line-gap |
-| --- | --- | --- | --- | --- | --- |
-| Gloock | Georgia Bold | 90.79% | 107.39% | 24.78% | 0% |
-| Instrument Sans 400 | Arial | 103.25% | 93.95% | 24.21% | 0% |
-| Instrument Sans 600 | Arial Bold | 98.15% | 98.83% | 25.47% | 0% |
+| Web face | Fallback face | Stands in on | size-adjust | ascent | descent | line-gap |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gloock | Georgia Bold | macOS, Windows, iOS | 90.79% | 107.39% | 24.78% | 0% |
+| Gloock | Times New Roman Bold, Liberation Serif Bold, Tinos Bold (one set of widths) | Linux, ChromeOS | 109.44% | 89.09% | 20.56% | 0% |
+| Gloock | Noto Serif Bold | Android | 91.48% | 106.58% | 24.6% | 0% |
+| Instrument Sans 400 | Arial, Liberation Sans, Arimo (one set of widths) | macOS, Windows, iOS, Linux, ChromeOS | 103.25% | 93.95% | 24.21% | 0% |
+| Instrument Sans 600 | Arial Bold, Liberation Sans Bold, Arimo Bold | the same | 98.15% | 98.83% | 25.47% | 0% |
+| Instrument Sans 400 | Roboto | Android | 102.7% | 94.45% | 24.34% | 0% |
+| Instrument Sans 600 | Roboto Medium, or Roboto | Android | 104.62% | 92.71% | 23.9% | 0% |
+
+A system that has none of a face's fonts goes on to the next family in the list. Measured on the built page with the web fonts held back: no block in the first screen moves, at seven widths from 360 to 1512, in the macOS, the Linux and the Android set (the Android faces from the font files, not on a device). With no fallback face at all, the command wraps to a third line at 360.
 
 ## 4. Component stylings
 
@@ -136,15 +142,15 @@ Exceptions, all inside the intro, which is the style this repo exists to make: a
 
 ## 8. Responsive behaviour
 
-- Phone layout: one column, the hero's content at the top of the first screen. The frames strip scrolls sideways inside its band with scroll snap; the page itself never scrolls sideways.
-- Wide layout: the hero is two columns, centred in the height of the first screen like a title on its card, the frames are one row of five, the requests are three columns, the report and the install steps are rows with the label on the left.
+- Phone layout: one column, the hero's content in the middle of the first screen's height, like a title on its card. The frames strip scrolls sideways inside its band with scroll snap; the page itself never scrolls sideways.
+- Wide layout: the hero is two columns, centred in the same way, the frames are one row of five, the requests are three columns, the report and the install steps are rows with the label on the left.
 - `svh` for the two full-height screens. The hero is at least `100svh` less the header, so the first screen is one ground on any screen and the intro's letters open onto light alone. The 404 page is the other. `env(safe-area-inset-*)` on the side inset. Tap targets 44 px at least.
 
 ## 9. Agent prompt guide
 
 ```
 grounds  --page #f6e8e6   --dark #101a2c      accent --accent #ffa033 (dark ground only)
-voice    Gloock 400 (h1, h2, sentence case, no digits)
+voice    Gloock 400 (h1, h2, sentence case, no digits; measures in em, never ch)
 fittings Instrument Sans 400 / 600 (all else; tabular for numbers)
 space    8 12 16 24 32 48 (96 for bands, wide only)   inset clamp(16px, 3.5vw, 56px)
 radius   0      motion  cubic-bezier(0.2, 0, 0, 1), 150 ms press

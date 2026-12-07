@@ -21,7 +21,11 @@
   font-style: normal;
   font-display: swap;
 }
-/* System faces resized to take the same room, so the swap moves nothing. */
+/* System faces resized to take the same room, so the swap moves nothing. A face lists the
+   system fonts that share one set of widths: Arial with Liberation Sans and Arimo, Times New
+   Roman with Liberation Serif and Tinos. A system that has none of a face's fonts goes on to
+   the next family in the list, so there is one face each for macOS, Windows and iOS, for
+   Linux, and for Android. */
 @font-face {
   font-family: 'Gloock Fallback';
   src: local('Georgia Bold'), local('Georgia-Bold');
@@ -31,8 +35,24 @@
   line-gap-override: 0%;
 }
 @font-face {
+  font-family: 'Gloock Fallback Times';
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'), local('LiberationSerif-Bold'), local('Tinos Bold'), local('Tinos-Bold');
+  size-adjust: 109.44%;
+  ascent-override: 89.09%;
+  descent-override: 20.56%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Gloock Fallback Noto';
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 91.48%;
+  ascent-override: 106.58%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
   font-family: 'Instrument Sans Fallback';
-  src: local('Arial');
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo'), local('Arimo-Regular');
   font-weight: 400;
   size-adjust: 103.25%;
   ascent-override: 93.95%;
@@ -41,11 +61,29 @@
 }
 @font-face {
   font-family: 'Instrument Sans Fallback';
-  src: local('Arial Bold'), local('Arial-BoldMT');
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
   font-weight: 600;
   size-adjust: 98.15%;
   ascent-override: 98.83%;
   descent-override: 25.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 102.7%;
+  ascent-override: 94.45%;
+  descent-override: 24.34%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback Roboto';
+  src: local('Roboto Medium'), local('Roboto-Medium'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 600;
+  size-adjust: 104.62%;
+  ascent-override: 92.71%;
+  descent-override: 23.9%;
   line-gap-override: 0%;
 }
 
@@ -64,8 +102,8 @@
   --intro-ink: #f6e8e6;
   --intro-glow: #ffa033;
 
-  --font-display: 'Gloock', 'Gloock Fallback', Georgia, serif;
-  --font-ui: 'Instrument Sans', 'Instrument Sans Fallback', Arial, sans-serif;
+  --font-display: 'Gloock', 'Gloock Fallback', 'Gloock Fallback Times', 'Gloock Fallback Noto', Georgia, serif;
+  --font-ui: 'Instrument Sans', 'Instrument Sans Fallback', 'Instrument Sans Fallback Roboto', Arial, sans-serif;
 
   --fs-hero: clamp(2.25rem, 1.045rem + 4.944vw, 5rem);
   --fs-h2: clamp(2rem, 1.343rem + 2.697vw, 3.5rem);
@@ -145,16 +183,18 @@ h2 {
   text-wrap: balance;
 }
 
+/* The measures are 11 and 18 zeros of Gloock, written in em. In ch they would be taken from
+   whichever face is showing, and the box would change width when Gloock arrives. */
 h1 {
   font-size: var(--fs-hero);
   line-height: 1;
-  max-width: 11ch;
+  max-width: 7.23em;
 }
 
 h2 {
   font-size: var(--fs-h2);
   line-height: 1.05;
-  max-width: 18ch;
+  max-width: 11.83em;
 }
 
 .lede {
@@ -367,10 +407,11 @@ main:focus-visible::after {
 /* ---- hero ---------------------------------------------------------------------------------- */
 
 /* The hero fills the first screen whatever its height, so the first screen is one ground from
-   top to bottom and the intro's letters, which stand in its middle, open onto light alone. */
+   top to bottom and the intro's letters, which stand in its middle, open onto light alone.
+   Its content sits in the middle of that height, like a title on its card. */
 .hero {
   min-height: calc(100svh - var(--header));
-  align-content: start;
+  align-content: center;
   padding-top: var(--s5);
 }
 
@@ -396,7 +437,12 @@ main:focus-visible::after {
   min-height: 3em;
 }
 
-/* A visitor who asks for less motion gets no intro, so no button that offers to play it. */
+/* A visitor who asks for less motion gets no intro, so no button that offers to play it. The
+   script hides it the same way for a visitor who is saving data. */
+[data-replay][hidden] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-replay] {
     display: none;
@@ -525,7 +571,6 @@ main:focus-visible::after {
   .hero {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: start;
-    align-content: center;
     padding-top: var(--s6);
     padding-bottom: var(--s6);
   }

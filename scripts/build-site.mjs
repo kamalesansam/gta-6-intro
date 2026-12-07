@@ -43,20 +43,22 @@ let page = await readFile(join(site, 'index.html'), 'utf8');
 if (!squeeze(page).includes(gateBody)) fail('the gate in site/index.html is not gate.js word for word.');
 
 /* 2. The checker's report for this page, as rows. */
-/* Each row: the check as the checker names it, and what it measured, put into plain words. */
+/* Each row: the check as the checker names it, and what it measured, put into plain words.
+   The words are the ones in docs/specs/demo.md. A number and its unit are joined by a no-break
+   space, so a line never ends on the number. */
 const number = (text, pattern) => (text.match(pattern) || []).slice(1);
 const shown = {
   'the page is covered before it is first painted': (d) => {
     const [gate, paint] = number(d, /gate at (\d+) ms, first paint at (\d+) ms/);
-    return gate ? `The cover was up at ${gate} ms. The first paint came at ${paint} ms.` : d;
+    return gate ? `The cover was up at ${gate}\u00a0ms. The first paint came at ${paint}\u00a0ms.` : d;
   },
   'Skip is there and large enough to tap': (d) => {
     const [w, h] = number(d, /(\d+) x (\d+) px/);
-    return w ? `${w} by ${h} px.` : d;
+    return w ? `${w} by ${h}\u00a0px.` : d;
   },
   'it plays to its end': (d) => {
     const [how, seconds] = number(d, /ended "(\w+)" after ([\d.]+) s/);
-    return how === 'played' ? `Played in full, in ${seconds} s.` : d;
+    return how === 'played' ? `Played in full, in ${seconds}\u00a0s.` : d;
   },
   'nothing shifts when it hands over': (d) => {
     const [shift] = number(d, /layout shift ([\d.]+)/);
@@ -65,28 +67,28 @@ const shown = {
   'the keyboard lands on the page': (d) => (/focus on main/.test(d) ? 'On the main part of the page.' : d),
   'frames kept up, in a browser with no screen': (d) => {
     const [frames, late, , slowest] = number(d, /(\d+) frames, (\d+) late \((\d+)%\), slowest (\d+) ms/);
-    return frames ? `${frames} frames, ${late === '0' ? 'none' : late} late. The slowest took ${slowest} ms.` : d;
+    return frames ? `${frames} frames, ${late === '0' ? 'none' : late} late. The slowest took ${slowest}\u00a0ms.` : d;
   },
   'Skip ends it within a second and a half': (d) => {
     const [ms] = number(d, /gone (\d+) ms/);
-    return ms ? `Gone ${ms} ms after the click.` : d;
+    return ms ? `Gone ${ms}\u00a0ms after the click.` : d;
   },
   'Escape ends it within a second and a half': (d) => {
     const [ms] = number(d, /gone (\d+) ms/);
-    return ms ? `Gone ${ms} ms after the key.` : d;
+    return ms ? `Gone ${ms}\u00a0ms after the key.` : d;
   },
   'it does not play twice in one visit': (d) => (/shows at once/.test(d) ? 'On a reload the page shows at once.' : d),
   'with reduced motion it never shows': (d) => (/shows at once/.test(d) ? 'The page shows at once.' : d),
   'its script is fetched only when it plays': (d) => (/^[\w.-]+\.js$/.test(d) ? `The engine, ${d}, is requested only then.` : d),
   'with no scripts the page still appears': (d) => {
     const [seconds] = number(d, /after ([\d.]+) s/);
-    return seconds ? `After ${seconds} s, by itself.` : d;
+    return seconds ? `After ${seconds}\u00a0s, by itself.` : d;
   },
   'on a processor six times slower it still ends': (d) => {
     const [how, seconds, frames, late, coarser] = number(d, /ended "(\w+)" after ([\d.]+) s: (\d+) frames, (\d+) late, coarser (\d+)/);
     if (how !== 'played') return d;
     const steps = coarser === '0' ? '' : `, drawn ${coarser === '1' ? 'one step' : `${coarser} steps`} coarser`;
-    return `Played in full, in ${seconds} s: ${frames} frames, ${late} late${steps}.`;
+    return `Played in full, in ${seconds}\u00a0s: ${frames} frames, ${late} late${steps}.`;
   },
 };
 const reportFile = join(site, 'data', 'check.json');
@@ -105,7 +107,7 @@ if (existsSync(reportFile)) {
   const when = new Date(report.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const chip = (report.chip.match(/Renderer: ([^,)]+)/) || [null, report.chip])[1];
   const browser = report.browser.replace(/^(\w)/, (letter) => letter.toUpperCase()).replace(/\.\d+\.\d+\.\d+$/, '');
-  checked = `Checked on ${when} in ${escape(browser)}, drawn by ${escape(chip)}, on a phone-sized screen (390 by 844).`;
+  checked = `Checked on ${when} in ${escape(browser)}, running with no screen, at phone size (390 by 844). Graphics chip: ${escape(chip)}.`;
 } else if (!first) fail('site/data/check.json is missing. Run "npm run report" (it builds with --first, checks the page and saves the report).');
 
 page = page.replace('<!--checks-->', rows).replace('<!--checked-->', checked);

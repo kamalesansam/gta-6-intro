@@ -6,7 +6,7 @@ Show the skill working on a real page in the time it takes to load one, and give
 
 ## Phone, 390 px
 
-At rest, after the intro: a header with the skill's name and a GitHub link. Then the headline, one sentence under it, and the install command with one button, all on the light ground, which fills the first screen. Under the panel, a text button that plays the intro again.
+At rest, after the intro: a header with the skill's name and a GitHub link. Then the headline, one sentence under it, and the install command with one button, all on the light ground, which fills the first screen with that content in the middle of its height. Under the panel, a text button that plays the intro again.
 
 On scroll: a dark band with five frames of the intro in a strip that scrolls sideways inside the band. Then three example requests, the four cuts as a list, the checker's report for this page, the install steps, and the footer.
 
@@ -59,8 +59,25 @@ Cuts (dark)
 Report
 - h2: `It is checked in a real browser.`
 - `The skill ships a checker. It plays the intro in Chrome and tests every way it can go. This is its report for this page.`
-- Rows: from `site/data/check.json`, written by the checker. Each row is the check and what was measured.
-- Under the rows: the date, the browser and the graphics chip from the same file, then `Not checked here: a real phone. The checker says the same.`
+- Rows: from `site/data/check.json`, written by the checker. Each row is the check, in the checker's own words with a capital, and what was measured, in these words. A name in braces is a value from the file. A number and its unit are joined by a no-break space.
+
+  | Check | Words |
+  | --- | --- |
+  | The page is covered before it is first painted | `The cover was up at {gate} ms. The first paint came at {paint} ms.` |
+  | Skip is there and large enough to tap | `{width} by {height} px.` |
+  | It plays to its end | `Played in full, in {seconds} s.` |
+  | Nothing shifts when it hands over | `Layout shift {shift}.` |
+  | The keyboard lands on the page | `On the main part of the page.` |
+  | Frames kept up, in a browser with no screen | `{frames} frames, {late} late. The slowest took {slowest} ms.` With no late frames, `none late`. |
+  | Skip ends it within a second and a half | `Gone {ms} ms after the click.` |
+  | Escape ends it within a second and a half | `Gone {ms} ms after the key.` |
+  | It does not play twice in one visit | `On a reload the page shows at once.` |
+  | With reduced motion it never shows | `The page shows at once.` |
+  | Its script is fetched only when it plays | `The engine, {file}, is requested only then.` |
+  | With no scripts the page still appears | `After {seconds} s, by itself.` |
+  | On a processor six times slower it still ends | `Played in full, in {seconds} s: {frames} frames, {late} late, drawn {steps} coarser.` The last part only when it drew coarser; `{steps}` is `one step` or `{n} steps`. |
+
+- Under the rows: `Checked on {date} in {browser}, running with no screen, at phone size (390 by 844). Graphics chip: {chip}.` from the same file, then `Not checked here: a real phone. The checker says the same.`
 
 Install (dark)
 - h2: `Install it.`
@@ -111,7 +128,7 @@ Inputs: none from the visitor. The report rows come from a file made at build ti
 
 ## Budget
 
-JS: under 2 kB for the page's own script. The intro engine is fetched only when it plays (20,660 bytes compressed, as shipped). Images: five frames under 20 kB each. Fonts: 61 kB for three files.
+JS: under 2 kB for the page's own script. The intro engine is fetched only when it plays (20,786 bytes compressed, as shipped). Images: five frames under 20 kB each. Fonts: 61 kB for three files.
 
 ## Acceptance criteria
 
@@ -135,7 +152,8 @@ A flight through pictures on this page. A gallery of other people's intros. Anal
 - The page plays the short cut, because it is what a one-line request produces and it needs no pictures.
 - The name the intro draws is the skill's own, `Cinematic intro`, on two lines so it is large on a phone.
 - The first screen is one light ground from top to bottom, so the letters of the intro open onto light wherever they stand. The install panel was dark in the first build and the letters over it opened onto nothing.
-- The hero is at least the height of the first screen (`100svh` less the header). On a short hero the dark band below came up into the letter the view flies through, and the opening was half light and half dark.
+- The hero is at least the height of the first screen (`100svh` less the header), with its content in the middle of that height. On a short hero the dark band below came up into the letter the view flies through, and the opening was half light and half dark.
+- The page must take the same room before and after its web fonts arrive, on systems that have neither Arial nor Georgia as well. So there are fallback faces for Linux and for Android beside the first set, and the two headline measures are in em. The run on a Linux machine is what showed it: 0.0159 of layout shift at phone size, from a fallback that matched nothing.
 - The accent is 1.70 to 1 against the page and 8.56 to 1 against the dark. So on the light ground the primary button carries a 2 px dark edge.
 
 ## Owner decisions and exceptions
