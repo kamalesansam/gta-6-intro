@@ -1,0 +1,13 @@
+{
+  "name": "gta-6-intro",
+  "version": "0.1.0",
+  "description": "Gives Claude Code a skill for building cinematic website intros: the name draws itself in light, its letters open into windows, and the view flies through one onto the page.",
+  "author": {
+    "name": "Sam Kamalesan",
+    "url": "https://github.com/kamalesansam"
+  },
+  "homepage": "https://kamalesansam.github.io/gta-6-intro/",
+  "repository": "https://github.com/kamalesansam/gta-6-intro",
+  "license": "MIT",
+  "keywords": ["intro", "title-sequence", "animation", "canvas", "landing-page", "skill"]
+}

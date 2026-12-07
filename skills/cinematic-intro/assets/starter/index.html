@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Intro starter</title>
+    <meta name="description" content="A starter page for a title-sequence intro drawn on one canvas." />
+
+    <!-- 1. The sheet's stylesheet, in the head, so the cover is there at the first paint. -->
+    <link rel="stylesheet" href="intro.css" />
+
+    <!-- 2. The gate, inline: it decides before the first paint whether the intro plays. It is gate.js, word for word. -->
+    <script>
+      (function (root, pages) {
+        try {
+          if (pages) {
+            var here = location.pathname.replace(/index\.html$/, '').replace(/(.)\/$/, '$1');
+            if (pages.indexOf(here) === -1) return;
+          }
+          var ask = new URLSearchParams(location.search).get('intro');
+          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var lean = !!(navigator.connection && navigator.connection.saveData);
+          if (ask === '0' || calm || lean || (location.hash && ask !== '1')) return;
+          var seen = false;
+          try {
+            seen = sessionStorage.getItem('intro:seen') === '1';
+            sessionStorage.setItem('intro:seen', '1');
+          } catch (e) {
+            // Storage is closed in some in-app browsers. The tab's own name remembers instead.
+            seen = /\bintro:seen\b/.test(window.name);
+            if (!seen) window.name += ' intro:seen';
+          }
+          if (ask === '1' || !seen) root.setAttribute('data-intro', 'play');
+        } catch (e) {
+          // No intro. The page is there.
+        }
+      })(document.documentElement, null);
+    </script>
+
+    <style>
+      /* This page's own look. Replace it with yours. */
+      :root {
+        --page: #f3efe7;
+        --dark: #14161b;
+      }
+      html {
+        font-synthesis: none;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--dark);
+        font: 1.0625rem/1.45 system-ui, sans-serif;
+      }
+      main {
+        display: grid;
+        gap: 24px;
+        max-width: 34rem;
+        padding: clamp(32px, 12svh, 96px) clamp(16px, 3.5vw, 56px);
+      }
+      h1 {
+        margin: 0;
+        font: 700 clamp(2.25rem, 1.045rem + 4.944vw, 5rem) / 1 Georgia, 'Times New Roman', serif;
+        letter-spacing: -0.015em;
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+        font-weight: 600;
+        text-underline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Your name</h1>
+      <p>This page is the starter for the intro. It opens on the name above, drawn in this page's own heading face and in the three colours set at the top of intro.css.</p>
+      <p>To use it, keep intro.css, intro.js and start.js beside your own page, copy the two marked parts of this page's head into yours, and put the name in start.js.</p>
+      <p><a href="?intro=1">Play it again</a></p>
+    </main>
+
+    <!-- 3. The plan and the start. The engine itself is fetched only when the intro is going to play. -->
+    <script type="module" src="start.js"></script>
+  </body>
+</html>

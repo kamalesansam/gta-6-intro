@@ -1,0 +1,17 @@
+{
+  "name": "gta-6-intro",
+  "owner": {
+    "name": "Sam Kamalesan",
+    "url": "https://github.com/kamalesansam"
+  },
+  "metadata": {
+    "description": "One plugin: a skill that builds cinematic website intros."
+  },
+  "plugins": [
+    {
+      "name": "gta-6-intro",
+      "source": "./",
+      "description": "A skill for building cinematic website intros from a site's own name, type and colours."
+    }
+  ]
+}

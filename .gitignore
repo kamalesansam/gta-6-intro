@@ -1,0 +1,14 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# what the checker saves
+intro-check/
+
+# local tool state, never part of the project
+.claude-flow/
+.swarm/
+.playwright-mcp/
+.claude/
+.DS_Store
+*.log
