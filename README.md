@@ -54,7 +54,7 @@ const plan = {
 };
 ```
 
-Colours come from three CSS variables you point at your own tokens. The type is whatever your `<h1>` is set in.
+Colours are three CSS variables, set to the values of your own tokens. The type is the face and weight your headline is set in.
 
 It is fitted to the stack it finds. The skill carries wiring for plain HTML, Astro, Next.js, React or Vue with Vite, Nuxt, SvelteKit, and themes and server templates.
 
@@ -78,20 +78,23 @@ The skill ships `check-intro.mjs`. It plays the intro in the Chrome or Edge you 
 node skills/cinematic-intro/scripts/check-intro.mjs http://localhost:4321/
 ```
 
-Part of its report for this repo's demo page, from 2026-12-07 in Chrome 158:
+Part of its report for this repo's demo page at phone size, from 2026-12-07 in Chrome 158:
 
 ```text
-  PASS  the page is covered before it is first painted: gate at 15 ms, first paint at 48 ms
+  PASS  the page is covered before it is first painted: gate at 14 ms, first paint at 84 ms
   PASS  Skip is there and large enough to tap: "Skip" 64 x 44 px
-  PASS  it plays to its end: ended "played" after 6.02 s
+  PASS  it plays to its end: ended "played" after 6.01 s
   PASS  nothing shifts when it hands over: layout shift 0.0000
-  PASS  frames keep up: 359 frames, 0 late (0%), slowest 17 ms, first after 47 ms
-  PASS  Skip ends it at once: gone 520 ms after the click
+  PASS  the keyboard lands on the page: focus on main#main
+  PASS  frames kept up, in a browser with no screen: 360 frames, 0 late (0%), slowest 17 ms, first after 35 ms
+  PASS  Skip ends it within a second and a half: gone 496 ms after the click
+  PASS  Escape ends it within a second and a half: gone 441 ms after the key
   PASS  it does not play twice in one visit: the page shows at once
   PASS  with reduced motion it never shows: the page shows at once
   PASS  its script is fetched only when it plays: intro.js
+  PASS  a link to a place on the page skips it: the page shows at once
   PASS  with no scripts the page still appears: after 4.2 s
-  PASS  on a processor six times slower it still ends: ended "played" after 6.13 s: 341 frames, 13 late, coarser 1
+  PASS  on a processor six times slower it still ends: ended "played" after 6.15 s: 338 frames, 13 late, coarser 1
 ```
 
 A browser without a screen proves the logic, not the smoothness on a real phone, and the checker says so. The skill tells Claude to look at the frames and to play it in a real window before calling it done.
@@ -99,8 +102,8 @@ A browser without a screen proves the logic, not the smoothness on a real phone,
 ## What it needs
 
 - Claude Code, to use the skill.
-- For the checker: Node 20 or later, the `playwright-core` package, and Chrome or Edge. It downloads no browser.
-- The intro itself needs nothing but a browser with canvas. It is about 18 kB compressed as shipped, less once your bundler minifies it, and it is fetched only when it is going to play.
+- For the checker: Node 20 or later, Chrome or Edge, and the `playwright-core` package, which is already beside it when the skill is installed as a plugin. It downloads no browser.
+- The intro itself needs nothing but a browser with canvas. It is about 21 kB compressed as shipped, less than half that once your bundler minifies it, and it is fetched only when it is going to play.
 
 ## Limits
 
