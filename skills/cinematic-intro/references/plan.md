@@ -116,13 +116,14 @@ The opening is the letter's own outline with its dents filled in, so the letter 
 
 | Letters | Open as |
 | --- | --- |
-| o, O, e, c, C, G, Q, a, 0 | A round window. The best doorway |
-| H, M, N, U, n, m, u | A square one. Reads as a door |
-| d, b, p, q, P, R, k, W, V, A | A lopsided one: a bowl with a stem, or a wedge |
+| o, O, e, c, Q, 0 | A round window. The best doorway |
+| a, s, S, g, C, G | A rounded one. Nearly as good |
+| H, M, N, K, X, U, B, n, u, m, d, b, p | A box, or a box with a corner cut. Reads as a slab |
+| W, V, A, w, v, y, L | A wedge |
 | l, i, I, t, f, j | A slit |
 | &, +, and other signs | A blob |
 
-`'auto'` takes the roomiest letter, rounder before roomier, leaning toward the middle, and takes a letter before a sign. In a name with an o it enters the o. Look at what it picked in the frames. If a better letter is nearby, set a number.
+`'auto'` scores each letter by how round its outline is, then by how roomy it is and how near the middle it stands, and takes a letter before a sign. So it enters an o where the name has one, and otherwise an e, an a or a c. It takes a capital only in a name with nothing round, and it avoids the first and last letters when it can, because entering one sends the rest of the name off one side. The checker's report names the letter it took. If a better one is nearby, set a number.
 
 ## colours
 

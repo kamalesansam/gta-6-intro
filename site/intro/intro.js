@@ -542,7 +542,7 @@ function study(mark) {
       g.blank = true;
       g.ink = g.ink || { l: 0, r: 0, t: 0, b: 0 };
       g.pen = 1;
-      g.door = { x: 0, y: 0, r: 1, round: 0, shape: new Path2D() };
+      g.door = { x: 0, y: 0, r: 1, plump: 0, shape: new Path2D() };
       continue;
     }
     if (!g.ink) g.ink = { l: units(l + x0, 'x'), r: units(l + x1 + 1, 'x'), t: units(t + y0, 'y'), b: units(t + y1 + 1, 'y') };
@@ -572,11 +572,17 @@ function study(mark) {
     const open = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) open[i] = whole[i * 4 + 3] > 127 ? 1 : 0;
     const mid = widest(open, w, h);
-    let area = 0;
-    for (let i = 0; i < w * h; i++) area += open[i];
-    // How much of the opening its widest circle takes up: 1 for a round bowl, little for a thin stem.
-    const round = Math.min(1, (Math.PI * mid.r * mid.r) / Math.max(1, area));
-    g.door = { x: units(l + mid.x, 'x'), y: units(t + mid.y, 'y'), r: mid.r / a, round, shape };
+    // How round its rim is, whatever its size: 1 for a circle, 0.79 for a square, less for a
+    // wedge, least for a stem. An o, an e and a c come out near 1 and an H near 0.8.
+    let twice = 0;
+    let rim2 = 0;
+    hull.forEach((p, i) => {
+      const n = hull[(i + 1) % hull.length];
+      twice += p[0] * n[1] - n[0] * p[1];
+      rim2 += Math.hypot(n[0] - p[0], n[1] - p[1]);
+    });
+    const plump = Math.min(1, (2 * Math.PI * Math.abs(twice)) / Math.max(1, rim2 * rim2));
+    g.door = { x: units(l + mid.x, 'x'), y: units(t + mid.y, 'y'), r: mid.r / a, plump, shape };
 
     // How long its outline is: the shortest dash that draws all of it.
     const inked = (dash) => {
@@ -738,7 +744,7 @@ function createPlayer(sheet, canvas, plan, on) {
   let small = null; // a small copy of the picture, for the wind on the way out
   let startAt = { x: 0, y: 0 }; // where the point the view flies at stands before it sets off
   const abort = new AbortController();
-  const tally = { frames: 0, late: 0, worst: 0, beat: 0, recent: [], cooling: 0, born: performance.now(), first: 0 };
+  const tally = { frames: 0, late: 0, worst: 0, beat: 0, early: [], recent: [], cooling: 0, born: performance.now(), first: 0 };
 
   /* ---- titles: the wordmark, the end card, and the drawings kept of each -------------------- */
 
@@ -754,14 +760,15 @@ function createPlayer(sheet, canvas, plan, on) {
     study(mark);
     let into = 0;
     if (through === 'auto' || through == null) {
-      // The piece that makes the best doorway: roomy, but round before roomy, since a round
-      // opening reads as a window and a boxy or lopsided one does not. It leans toward the
-      // middle. A sign (an ampersand, a plus) opens as a blob, so a letter is taken first.
+      // The piece that makes the best doorway. Round comes before roomy: a round opening reads
+      // as a window, a boxy or a lopsided one as a slab. It leans toward the middle, since
+      // entering the first or the last letter sends the rest of the name off one side. And a
+      // letter comes before a sign (an ampersand, a plus), whose outline is a blob.
       let best = -1;
       mark.glyphs.forEach((g, i) => {
         const off = Math.abs((g.ink.l + g.ink.r) / 2) / Math.max(1, mark.box.w / 2);
         const sign = g.text && !/[\p{L}\p{N}]/u.test(g.text) ? 0.6 : 1;
-        const score = g.door.r * g.door.round ** 1.6 * (1 - 0.15 * off) * sign;
+        const score = g.door.r * g.door.plump ** 4 * (1 - 0.4 * off) * sign;
         if (score > best) {
           best = score;
           into = i;
@@ -1339,11 +1346,15 @@ function createPlayer(sheet, canvas, plan, on) {
   function keepUp(gapMs) {
     tally.frames += 1;
     if (tally.frames <= 12) {
-      // The screen's own beat: the shortest gap seen in the first frames.
-      if (tally.frames > 2) tally.beat = tally.beat ? Math.min(tally.beat, gapMs) : gapMs;
+      // The screen's own beat: the middle one of the first gaps. Not the shortest. A frame that
+      // comes late is followed by one that comes early, and a beat read from that early one
+      // makes a browser that is held to thirty frames a second (a laptop or a phone saving
+      // its battery) look as if it were falling behind at every frame.
+      if (tally.frames > 2) tally.early.push(gapMs);
+      if (tally.frames === 12) tally.beat = tally.early.sort((a, b) => a - b)[tally.early.length >> 1];
       return false;
     }
-    // No device is asked for more than sixty frames a second.
+    // No device is asked for more than sixty frames a second, and a steady thirty is not late.
     const beat = Math.min(Math.max(tally.beat, 16.7), 22);
     const late = gapMs > beat * 1.6 + 2;
     if (late) tally.late += 1;

@@ -79,6 +79,8 @@ You need five things: the name, an optional line to set under it, whether there 
 
 If the request and the project answer them, do not ask. Build the short cut and say what you chose. Ask, in one message, only for what nothing can tell you: usually just the name, when the project is empty or has several. If the project has no page at all, make the smallest honest one (the name as a heading, and the owner's own sentence if they gave one) and say that you did. Never invent a tagline, a product claim or a picture to fill the gap.
 
+A project with no brand yet has no colours or type to take. Keep the starter's own three colours, which were chosen to work together, and set the name in a serif the visitor's system already has (`Georgia, serif`, at 700), since there is no font file to load. Say in the report that both are stand-ins, and which two places change when the brand arrives: the three variables in `intro.css`, and `family` and `weight` in `start.js`.
+
 The reason to show before asking: someone who asks for an intro wants to see one, and taste shows up when they watch it. Pace above all. Expect "slower" or "faster" after the first showing, and treat it as the normal next step, not a failure. The dials are in "Changing one later".
 
 If they name a film, a game or another site as the reference, study its craft: the order of the beats, the timing, how the layers move. Take none of its art, logo, lettering, music or name. The result has to belong to the owner.
@@ -141,7 +143,7 @@ Everything lives in the plan in `start.js` and the three colours in `intro.css`.
 | Slower, or faster, drawing | `time.each` (one letter's outline, 1.5 s) and `time.apart` |
 | Let the name stand longer | `time.hold` |
 | The flight is too quick | `time.dive`, `time.world`, `time.rest` |
-| Enter a different letter | `through` (count from 0 along the whole name, a second line included; spaces are not counted). Left alone, it takes the roundest roomy letter |
+| Enter a different letter | `through` (count from 0 along the whole name, a second line included; spaces are not counted). Left alone, it takes the roundest letter near the middle, and the checker's report says which |
 | The name is too small on a phone | Put it on two lines with `\n`, or raise `fit.tall` |
 | Different colours | The three variables at the top of `intro.css` |
 | No glow | `--intro-glow: none` |
